@@ -84,6 +84,8 @@ model Employee {
   /// 0 = Sunday ... 6 = Saturday; null = no fixed weekly off (rotational)
   weeklyOff          Int?
   active             Boolean         @default(true)
+  /// Last heartbeat from an open browser tab (drives the admin "viewing now" indicator)
+  lastSeenAt         DateTime?
   createdAt          DateTime        @default(now())
 
   headOf             Department?     @relation("DepartmentHod")

@@ -6,6 +6,9 @@ import type { Role } from "@prisma/client";
 import { prisma } from "./db";
 
 const COOKIE = "srm_session";
+export const VIEW_AS_COOKIE = "srm_view_as";
+/** Roles a real administrator can preview the application as ("View as", as in the FTC portal). */
+export const VIEW_AS_ROLES = ["HOD", "SHIFT_INCHARGE", "EMPLOYEE"] as const satisfies readonly Role[];
 const secret = () => {
   const s = process.env.AUTH_SECRET;
   if (!s || s.length < 32) throw new Error("AUTH_SECRET must be set (32+ chars)");
@@ -28,7 +31,9 @@ export async function createSession(employeeId: string) {
 }
 
 export async function destroySession() {
-  (await cookies()).delete(COOKIE);
+  const c = await cookies();
+  c.delete(COOKIE);
+  c.delete(VIEW_AS_COOKIE);
 }
 
 export const currentUser = cache(async () => {
@@ -41,7 +46,15 @@ export const currentUser = cache(async () => {
       where: { id: payload.sub },
       include: { department: true, headOf: true },
     });
-    return user && user.active ? user : null;
+    if (!user || !user.active) return null;
+    const realRoles = user.roles;
+    // An administrator previewing as another role gets exactly that role's menus and permissions.
+    const viewAs = (await cookies()).get(VIEW_AS_COOKIE)?.value as (typeof VIEW_AS_ROLES)[number] | undefined;
+    if (realRoles.includes("ADMIN") && viewAs && (VIEW_AS_ROLES as readonly string[]).includes(viewAs)) {
+      const roles: Role[] = viewAs === "EMPLOYEE" ? ["EMPLOYEE"] : [viewAs, "EMPLOYEE"];
+      return { ...user, roles, realRoles, viewingAs: viewAs as Role | null };
+    }
+    return { ...user, realRoles, viewingAs: null as Role | null };
   } catch {
     return null;
   }

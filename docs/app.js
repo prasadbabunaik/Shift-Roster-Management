@@ -2,13 +2,29 @@
 "use strict";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Lucide icons (same set as the production app), inlined so the demo has no dependencies.
+const ICON_PATHS = {"dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","roster":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","leave":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","availability":"<path d=\"M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18\"/><path d=\"M21 15.5V6a2 2 0 0 0-2-2H9.5\"/><path d=\"M16 2v4\"/><path d=\"M3 10h7\"/><path d=\"M21 10h-5.5\"/><path d=\"m2 2 20 20\"/>","replacements":"<path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\"/><path d=\"M16 16h5v5\"/>","approvals":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","reports":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","notifications":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","employees":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","audit":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","menu":"<path d=\"M4 12h16\"/><path d=\"M4 18h16\"/><path d=\"M4 6h16\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","chevronFirst":"<path d=\"m17 18-6-6 6-6\"/><path d=\"M7 6v12\"/>","languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","logout":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","checkCheck":"<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>","rotate":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>"};
+const icon = (k, cls = "size-4") => `<svg class="${cls} shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[k] || ""}</svg>`;
+const LOGO_FULL = "logo-full.png", LOGO_ICON = "logo-icon.png";
+
+// English / Hindi labels for the navigation and chrome (as in the production app).
+const HI = { Main: "मुख्य", "Roster & Leave": "रोस्टर एवं अवकाश", Approvals: "अनुमोदन", Administration: "प्रशासन", Dashboard: "डैशबोर्ड", "Shift roster": "शिफ्ट रोस्टर", "My leave": "मेरा अवकाश", "My availability": "मेरी उपलब्धता", Replacements: "प्रतिस्थापन", Reports: "रिपोर्ट", Notifications: "सूचनाएँ", "Employees & eligibility": "कर्मचारी एवं पात्रता", "Rules & settings": "नियम एवं सेटिंग्स", "Audit trail": "लेखा परीक्षा लॉग", "Regional Shift Roster": "क्षेत्रीय शिफ्ट रोस्टर", "Sign out": "साइन आउट", "Acting as": "इस रूप में", "Mark all read": "सभी पढ़े गए", "View all": "सभी देखें", "No notifications.": "कोई सूचना नहीं।", "Reset demo data": "डेमो डेटा रीसेट करें", Language: "भाषा" };
+const ui = { lang: localStorage.getItem("srm_lang") === "hi" ? "hi" : "en", collapsed: localStorage.getItem("srm_sidebar_collapse") !== "0", drawer: false, bell: false, userMenu: false };
+const t = (k) => (ui.lang === "hi" ? HI[k] || k : k);
+
 const TONE = { APPROVED: "green", ACTIVE: "green", PENDING: "amber", PENDING_APPROVAL: "amber", REJECTED: "red", EXHAUSTED: "red", CANCELLED: "slate", WITHDRAWN: "slate", REPLACED: "purple" };
-const TONES = { green: "bg-green-100 text-green-800", red: "bg-red-100 text-red-800", amber: "bg-amber-100 text-amber-800", blue: "bg-blue-100 text-blue-800", slate: "bg-slate-100 text-slate-700", purple: "bg-purple-100 text-purple-800" };
-const badge = (s, tone) => `<span class="inline-block rounded px-1.5 py-0.5 text-xs font-medium ${TONES[tone || TONE[s] || "slate"]}">${esc(String(s).replace(/_/g, " "))}</span>`;
+const TONES = { green: "bg-emerald-50 text-emerald-700 border-emerald-200", red: "bg-red-50 text-red-700 border-red-200", amber: "bg-amber-50 text-amber-700 border-amber-200", blue: "bg-blue-50 text-blue-700 border-blue-200", slate: "bg-slate-100 text-slate-700 border-slate-300", purple: "bg-violet-50 text-violet-700 border-violet-200" };
+const badge = (s, tone) => `<span class="inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-semibold ${TONES[tone || TONE[s] || "slate"]}">${esc(String(s).replace(/_/g, " "))}</span>`;
 const catLabel = (c) => (c === "IN_CHARGE" ? "Shift In-charge" : "Working level");
-const empty = (t) => `<p class="py-6 text-center text-sm text-slate-400">${esc(t)}</p>`;
-const header = (title, sub = "", actions = "") => `<div class="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h1 class="page-title">${esc(title)}</h1>${sub ? `<p class="muted">${esc(sub)}</p>` : ""}</div><div class="flex flex-wrap gap-2">${actions}</div></div>`;
-const stat = (label, v, tone = "text-slate-800", href = "") => `<a ${href ? `href="${href}"` : ""} class="block"><div class="card h-full"><div class="text-3xl font-bold ${tone}">${v}</div><div class="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">${esc(label)}</div></div></a>`;
+const empty = (txt) => `<p class="py-10 text-center text-sm text-muted-foreground">${esc(txt)}</p>`;
+const PAGE_ICON = [["/admin/employees", "employees", "bg-violet-50 text-violet-600"], ["/admin/settings", "settings", "bg-slate-100 text-slate-600"], ["/admin/audit", "audit", "bg-slate-100 text-slate-600"], ["/roster", "roster", "bg-blue-50 text-blue-600"], ["/leave", "leave", "bg-emerald-50 text-emerald-600"], ["/availability", "availability", "bg-amber-50 text-amber-600"], ["/replacement", "replacements", "bg-orange-50 text-orange-600"], ["/approvals", "approvals", "bg-violet-50 text-violet-600"], ["/reports", "reports", "bg-emerald-50 text-emerald-600"], ["/notifications", "notifications", "bg-blue-50 text-blue-600"], ["/", "dashboard", "bg-blue-50 text-blue-600"]];
+const header = (title, sub = "", actions = "") => {
+  const { path } = route();
+  const [, ic, tone] = PAGE_ICON.find(([p]) => (p === "/" ? path === "/" : path.startsWith(p))) || PAGE_ICON[PAGE_ICON.length - 1];
+  return `<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div class="flex min-w-0 items-center gap-3"><div class="flex size-9 shrink-0 items-center justify-center rounded-lg ${tone}">${icon(ic, "size-5")}</div><div class="min-w-0"><h1 class="page-title leading-tight">${esc(t(title))}</h1>${sub ? `<p class="muted">${esc(sub)}</p>` : ""}</div></div><div class="flex flex-wrap items-center gap-2">${actions}</div></div>`;
+};
+const STAT_BG = { "text-green-700": "bg-emerald-50", "text-red-600": "bg-red-50", "text-amber-600": "bg-amber-50", "text-blue-700": "bg-blue-50", "text-purple-700": "bg-violet-50" };
+const stat = (label, v, tone = "text-foreground", href = "") => `<a ${href ? `href="${href}"` : ""} class="block"><div class="h-full rounded-xl border border-border p-4 ${STAT_BG[tone] || "bg-muted/30"} ${href ? "transition-shadow hover:shadow-md" : ""}"><p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">${esc(label)}</p><p class="text-2xl font-black tabular-nums ${tone}">${v}</p></div></a>`;
 const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? "selected" : ""}>${esc(l)}</option>`;
 const COLORS = ["bg-amber-100 text-amber-900", "bg-sky-100 text-sky-900", "bg-indigo-200 text-indigo-900"];
 
@@ -22,6 +38,7 @@ function route() {
 
 function render() {
   const root = document.getElementById("root");
+  document.body.classList.remove("demo1", "sidebar-collapse");
   if (!S.currentUserId || !me()) { root.innerHTML = loginView(); return; }
   const { path, q } = route();
   const u = me();
@@ -41,57 +58,157 @@ function render() {
     else if (path === "/admin/audit" && hasRole(u, "ADMIN")) body = auditView(q);
     else body = header("Not found or not authorised") + `<a class="link" href="#/">Back to dashboard</a>`;
   } catch (e) { console.error(e); body = `<div class="card text-red-700">Error: ${esc(e.message)}</div>`; }
-  const f = flash; flash = null;
-  root.innerHTML = shell(u, (f ? `<div class="mb-4 rounded-md border px-3 py-2 text-sm ${f.error ? "border-red-200 bg-red-50 text-red-800" : "border-green-200 bg-green-50 text-green-800"}">${esc(f.msg)}</div>` : "") + body);
+  ui.drawer = ui.bell = ui.userMenu = false;
+  root.innerHTML = shell(u, body);
+  document.body.classList.add("demo1");
+  document.body.classList.toggle("sidebar-collapse", ui.collapsed);
+  setTimeout(() => document.body.classList.add("layout-initialized"), 300);
   document.body.style.overflow = "";
   window.scrollTo(0, 0);
+  const f = flash; flash = null;
+  if (f) toast(f.msg, !!f.error);
 }
 
-function shell(u, content) {
+/** Top-right toast, like the production app's notifications. */
+function toast(msg, error) {
+  let box = document.getElementById("toasts");
+  if (!box) { box = document.createElement("div"); box.id = "toasts"; box.className = "fixed right-3 top-3 z-[300] flex w-[min(92vw,380px)] flex-col gap-2"; document.body.appendChild(box); }
+  const el = document.createElement("div");
+  el.setAttribute("role", "status");
+  el.className = `flex items-start gap-2 rounded-lg border px-4 py-3 text-sm shadow-lg transition-opacity duration-300 ${error ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`;
+  el.innerHTML = `<span class="mt-0.5 font-bold">${error ? "!" : "✓"}</span><span class="flex-1">${esc(msg)}</span><button class="opacity-60 hover:opacity-100" aria-label="Dismiss">${icon("x", "size-3.5")}</button>`;
+  el.querySelector("button").onclick = () => el.remove();
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, error ? 8000 : 4000);
+}
+
+function navSections(u) {
   const unread = S.notifications.filter((n) => n.userId === u.id && !n.read).length;
-  const pend = S.leaves.filter((l) => l.approverId === u.id && l.status === "PENDING").length + S.attempts.filter((t) => t.approverId === u.id && t.status === "PENDING").length;
-  const nav = [["#/", "Dashboard", true], ["#/roster", "Shift roster", true], ["#/leave", "My leave", true], ["#/availability", "My availability", true], ["#/replacements", "Replacements", true], ["#/approvals", "Approvals", hasRole(u, "HOD") || pend > 0, pend], ["#/reports", "Reports", hasRole(u, "HOD", "SHIFT_INCHARGE")], ["#/notifications", "Notifications", true, unread]];
-  const admin = [["#/admin/employees", "Employees & eligibility"], ["#/admin/settings", "Rules & settings"], ["#/admin/audit", "Audit trail"]];
+  const pend = S.leaves.filter((l) => l.approverId === u.id && l.status === "PENDING").length + S.attempts.filter((x) => x.approverId === u.id && x.status === "PENDING").length;
+  const secs = [
+    ["Main", [["#/", "Dashboard", "dashboard"], ["#/notifications", "Notifications", "notifications", unread]]],
+    ["Roster & Leave", [["#/roster", "Shift roster", "roster"], ["#/leave", "My leave", "leave"], ["#/availability", "My availability", "availability"], ["#/replacements", "Replacements", "replacements"]]],
+  ];
+  const appr = [];
+  if (hasRole(u, "HOD") || pend > 0) appr.push(["#/approvals", "Approvals", "approvals", pend]);
+  if (hasRole(u, "HOD", "SHIFT_INCHARGE")) appr.push(["#/reports", "Reports", "reports"]);
+  if (appr.length) secs.push(["Approvals", appr]);
+  if (u.roles.includes("ADMIN")) secs.push(["Administration", [["#/admin/employees", "Employees & eligibility", "employees"], ["#/admin/settings", "Rules & settings", "settings"], ["#/admin/audit", "Audit trail", "audit"]]]);
+  return secs;
+}
+
+function activeItem(secs) {
   const { path } = route();
-  const active = (h) => { const hp = h.slice(1) || "/"; return hp === "/" ? path === "/" : path === hp || path.startsWith(hp.replace(/s$/, "") + "/"); };
+  let best = null;
+  for (const [h, items] of secs) for (const it of items) {
+    const hp = it[0].slice(1) || "/";
+    const hit = hp === "/" ? path === "/" : path === hp || path.startsWith(hp.replace(/s$/, "") + "/");
+    if (hit && (!best || hp.length > best.it[0].length - 1)) best = { it, h };
+  }
+  return best;
+}
+
+function sidebarMenu(secs) {
+  const act = activeItem(secs);
+  return `<nav class="flex grow flex-col overflow-y-auto px-3 py-3 lg:max-h-[calc(100vh-7.5rem)]">${secs.map(([h, items]) => `<div class="space-y-px"><div data-slot="menu-label" class="px-2 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500 first:pt-1">${esc(t(h))}</div>${items.map(([href, label, ic, c]) => {
+    const on = act && act.it[0] === href;
+    return `<a href="${href}" data-slot="menu-item" title="${esc(t(label))}" ${on ? 'aria-current="page"' : ""} class="relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors lg:h-8 ${on ? "bg-primary/8 font-semibold text-primary" : "text-slate-600 hover:bg-blue-100 hover:text-slate-900"}">${icon(ic)}<span data-slot="menu-title" class="truncate">${esc(t(label))}</span>${c ? `<span data-slot="badge" class="ms-auto rounded-full bg-amber-400 px-1.5 text-[10px] font-bold leading-4 text-slate-900">${c}</span><span data-slot="menu-dot" class="absolute start-8 top-1 hidden size-2 rounded-full bg-amber-500"></span>` : ""}</a>`;
+  }).join("")}</div>`).join("")}</nav>`;
+}
+
+const langSwitch = (always) => `<div class="${always ? "inline-flex" : "hidden sm:inline-flex"} items-center gap-1 rounded-lg border border-border bg-background p-0.5" title="Language">${icon("languages", "mx-1 size-3.5 text-muted-foreground")}${[["en", "EN"], ["hi", "हिं"]].map(([c, l]) => `<button type="button" data-act="lang" data-lang="${c}" aria-pressed="${ui.lang === c}" class="rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${ui.lang === c ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}">${l}</button>`).join("")}</div>`;
+
+function shell(u, content) {
+  const secs = navSections(u);
+  const act = activeItem(secs);
+  const title = act ? t(act.it[1]) : t("Regional Shift Roster");
+  const sub = act ? t(act.h) : "WRLDC";
+  const unread = S.notifications.filter((n) => n.userId === u.id && !n.read).length;
+  const notes = S.notifications.filter((n) => n.userId === u.id).sort((a, b) => b.at - a.at).slice(0, 12);
+  const roleLabel = u.roles.filter((r) => r !== "EMPLOYEE").map((r) => (r === "HOD" ? "HoD" : r === "SHIFT_INCHARGE" ? "Shift In-charge" : "Admin")).join(", ") || "Employee";
+  const initials = u.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const userSelect = (cls) => `<select data-act="switch" class="input ${cls}" aria-label="Acting as">${S.employees.map((e) => opt(e.id, `${e.name} — ${e.roles.filter((r) => r !== "EMPLOYEE").join(", ").replace(/_/g, " ") || "Employee"}`, e.id === u.id)).join("")}</select>`;
-  const linkA = (h, l, c) => `<li><a href="${h}" class="flex items-center justify-between rounded px-3 py-2.5 md:py-1.5 ${active(h) ? "bg-white/15 font-medium text-white" : "hover:bg-white/10"}">${esc(l)}${c ? `<span class="rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-slate-900">${c}</span>` : ""}</a></li>`;
-  return `<div class="flex min-h-screen">
-  <div data-act="closeMenu" class="menu-backdrop fixed inset-0 z-30 hidden bg-slate-900/50 md:hidden"></div>
-  <nav id="sidenav" class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto bg-brand-900 text-slate-200 transition-transform duration-200 md:static md:w-60 md:translate-x-0" aria-label="Main navigation">
-    <div class="flex items-center justify-between border-b border-white/10 px-4 py-4"><div><div class="text-[10px] font-semibold uppercase tracking-widest text-blue-300">WRLDC · Demo</div><div class="font-semibold text-white">Regional Shift Roster</div></div><button data-act="closeMenu" class="rounded p-1 text-2xl leading-none text-slate-300 md:hidden" aria-label="Close menu">×</button></div>
-    <div class="border-b border-white/10 px-3 py-3 md:hidden"><div class="mb-1 text-xs text-blue-200">Acting as</div>${userSelect("text-slate-800")}</div>
-    <ul class="space-y-0.5 p-2 text-sm">${nav.filter((n) => n[2]).map((n) => linkA(n[0], n[1], n[3])).join("")}</ul>
-    ${u.roles.includes("ADMIN") ? `<div class="px-5 pt-3 text-[10px] font-semibold uppercase tracking-widest text-blue-300">Administration</div><ul class="space-y-0.5 p-2 text-sm">${admin.map((x) => linkA(x[0], x[1])).join("")}</ul>` : ""}
-    <ul class="p-2 text-sm md:hidden"><li><button data-act="logout" class="w-full rounded px-3 py-2.5 text-left hover:bg-white/10">Sign out</button></li></ul>
-    <div class="px-5 pb-6 pt-6 text-xs text-blue-200/70">Browser-only demo: data is stored in this browser.<br><button data-act="reset" class="mt-2 underline">Reset demo data</button></div>
-  </nav>
-  <div class="flex min-w-0 flex-1 flex-col">
-    <header class="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 md:static md:px-6 md:py-2.5">
-      <div class="flex min-w-0 items-center gap-2">
-        <button data-act="openMenu" class="rounded-md p-2 text-slate-700 hover:bg-slate-100 md:hidden" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-        <div class="truncate font-semibold md:hidden">Shift Roster</div>
-        <div class="hidden text-sm text-slate-500 md:block">${esc(dept(u.departmentId).name)}</div>
-      </div>
-      <div class="flex items-center gap-2 text-sm md:gap-3">
-        <a href="#/notifications" class="relative rounded-md p-2 text-slate-600 hover:bg-slate-100" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${unread ? `<span class="absolute -right-0.5 -top-0.5 rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-4 text-white">${unread > 99 ? "99+" : unread}</span>` : ""}</a>
-        <label class="hidden text-xs text-slate-500 md:block">Acting as</label>
-        <div class="hidden md:block">${userSelect("w-72")}</div>
-        <button data-act="logout" class="btn-secondary btn-sm hidden md:inline-flex">Sign out</button>
+  const ago = (at) => { const s = (Date.now() - at) / 1000; return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)}m ago` : s < 86400 ? `${Math.floor(s / 3600)}h ago` : `${Math.floor(s / 86400)}d ago`; };
+  return `
+  <aside class="sidebar fixed inset-y-0 start-0 z-50 hidden shrink-0 flex-col items-stretch border-e border-blue-100 bg-blue-50 lg:flex" aria-label="Main navigation">
+    <div class="sidebar-header relative flex shrink-0 items-center justify-between px-5">
+      <a href="#/" class="flex items-center gap-2 overflow-hidden"><img src="${LOGO_FULL}" alt="Grid India" class="default-logo h-9 w-auto max-w-none object-contain"><img src="${LOGO_ICON}" alt="Grid India" class="small-logo h-9 w-auto max-w-none object-contain"></a>
+      <button type="button" data-act="collapse" aria-label="Collapse or expand sidebar" class="absolute start-full top-1/2 inline-flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md border border-input bg-background text-muted-foreground shadow-xs hover:text-foreground ${ui.collapsed ? "rotate-180" : ""}">${icon("chevronFirst")}</button>
+    </div>
+    <div class="overflow-hidden"><div class="w-(--sidebar-default-width)">${sidebarMenu(secs)}</div></div>
+    <div class="mt-auto overflow-hidden whitespace-nowrap border-t border-blue-100 px-5 py-3 text-[10px] text-slate-500" data-slot="menu-title">Browser-only demo · <button data-act="reset" class="underline">${t("Reset demo data")}</button></div>
+  </aside>
+  <div class="wrapper flex min-h-screen min-w-0 max-w-full grow flex-col">
+    <header class="header fixed end-0 start-0 top-0 z-40 flex shrink-0 flex-col border-b border-border bg-background">
+      <div class="h-[3px] w-full shrink-0" style="background:linear-gradient(90deg,transparent 0%,#3b82f6 15%,#06b6d4 50%,#3b82f6 85%,transparent 100%)"></div>
+      <div class="flex flex-1 items-center justify-between gap-2 px-3 sm:px-4 lg:gap-4 lg:px-6">
+        <div class="flex min-w-0 items-center gap-1.5 lg:hidden">
+          <a href="#/" class="shrink-0"><img src="${LOGO_ICON}" alt="Grid India" class="h-8 w-auto object-contain"></a>
+          <button data-act="openMenu" class="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Open menu">${icon("menu", "size-5")}</button>
+          <span class="truncate text-sm font-semibold">${esc(title)}</span>
+        </div>
+        <div class="hidden min-w-0 items-center gap-3 lg:flex"><div class="h-5 w-[3px] rounded-full bg-primary/70"></div><div class="flex min-w-0 flex-col gap-0.5 leading-none"><span class="truncate text-sm font-semibold">${esc(title)}</span><span class="truncate text-[10px] tracking-wide text-muted-foreground">${esc(sub)} · ${esc(dept(u.departmentId).name)}</span></div></div>
+        <div class="flex items-center gap-1.5 sm:gap-2 lg:gap-3">
+          ${langSwitch(false)}
+          <div class="hidden h-8 items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 pl-2 pr-1 text-amber-900 md:flex" title="Demo: switch user instead of signing in">${icon("eye", "size-3.5 text-amber-700")}<span class="whitespace-nowrap text-[11px] font-medium">${t("Acting as")}</span>${userSelect("!h-6 !w-56 !px-1 !text-[11px] !shadow-none")}</div>
+          <div class="hidden h-5 w-px bg-border lg:block"></div>
+          <div class="relative">
+            <button type="button" data-act="bell" class="relative inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" aria-label="Notifications (${unread} unread)">${icon("notifications", "size-[18px]")}${unread ? `<span class="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-background">${unread > 99 ? "99+" : unread}</span>` : ""}</button>
+            <div id="bellPop" class="fixed inset-x-2 top-[64px] z-50 hidden overflow-hidden rounded-xl border border-border bg-popover shadow-lg sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96">
+              <div class="flex items-center justify-between border-b border-border px-4 py-2.5"><div class="flex items-center gap-2"><span class="text-sm font-semibold">${t("Notifications")}</span>${unread ? `<span class="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">${unread} new</span>` : ""}</div>${unread ? `<button data-act="readAll" class="flex items-center gap-1 text-[11px] font-medium text-primary hover:underline">${icon("checkCheck", "size-3.5")} ${t("Mark all read")}</button>` : ""}</div>
+              <div class="max-h-[60vh] divide-y divide-border overflow-y-auto">${notes.length ? notes.map((n) => `<a href="${n.link || "#/notifications"}" data-act="readOne" data-id="${n.id}" class="flex w-full gap-3 px-4 py-3 text-start transition-colors hover:bg-accent ${n.read ? "" : "bg-blue-50/60"}"><span class="mt-1.5 size-2 shrink-0 rounded-full ${n.read ? "" : "bg-primary"}"></span><span class="min-w-0 flex-1"><span class="flex items-start justify-between gap-2"><span class="text-[13px] font-medium leading-snug">${esc(n.title)}</span><span class="shrink-0 text-[10px] text-muted-foreground">${ago(n.at)}</span></span><span class="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">${esc(n.body)}</span></span></a>`).join("") : `<div class="px-4 py-8 text-center text-xs text-muted-foreground">${t("No notifications.")}</div>`}</div>
+              <a href="#/notifications" class="block border-t border-border px-4 py-2.5 text-center text-xs font-medium text-primary hover:bg-accent">${t("View all")}</a>
+            </div>
+          </div>
+          <div class="relative">
+            <button data-act="userMenu" class="group flex items-center gap-2 rounded-full" aria-label="Account menu"><div class="me-0.5 hidden flex-col items-end gap-0.5 leading-none xl:flex"><span class="text-xs font-semibold">${esc(u.name.split(" ")[0])}</span><span class="text-[10px] text-muted-foreground">${esc(roleLabel)}</span></div><div class="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10 transition-colors group-hover:border-primary/40"><span class="text-xs font-bold leading-none text-primary">${esc(initials)}</span></div></button>
+            <div id="userPop" class="absolute end-0 top-full z-50 mt-2 hidden w-60 overflow-hidden rounded-xl border border-border bg-background shadow-lg">
+              <div class="border-b border-border px-4 py-3"><p class="text-sm font-semibold">${esc(u.name)}</p><p class="truncate text-xs text-muted-foreground">${esc(u.email)}</p><p class="truncate text-xs text-muted-foreground">${esc(u.designation)}</p><span class="mt-1.5 inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">${esc(roleLabel)}</span></div>
+              ${u.roles.includes("ADMIN") ? `<div class="py-1"><a href="#/admin/settings" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-accent">${icon("settings", "size-4 text-muted-foreground")} ${t("Rules & settings")}</a><a href="#/admin/audit" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-accent">${icon("audit", "size-4 text-muted-foreground")} ${t("Audit trail")}</a></div>` : ""}
+              <div class="border-t border-border py-1"><button data-act="logout" class="flex w-full items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-destructive/10">${icon("logout")} ${t("Sign out")}</button></div>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
-    <main class="min-w-0 flex-1 p-3 sm:p-4 md:p-6">${content}</main>
-  </div></div>`;
+    <main class="min-w-0 grow px-3 pb-8 pt-4 sm:px-4 lg:px-6 lg:pt-5">${content}</main>
+    <footer class="no-print border-t border-border"><div class="flex flex-col items-center justify-between gap-1 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:text-sm lg:px-6"><div class="flex items-center gap-1.5"><span>${new Date().getFullYear()} &copy;</span><span class="font-medium text-secondary-foreground">Grid India</span><span class="mx-1 opacity-40">·</span><span>WRLDC ${t("Regional Shift Roster")}</span></div><span>Interactive demo — data stays in this browser</span></div></footer>
+  </div>
+  <div data-act="closeMenu" class="menu-backdrop fixed inset-0 z-40 hidden bg-black/50 lg:hidden"></div>
+  <div id="sidenav" class="fixed inset-y-0 start-0 z-50 flex w-[280px] max-w-[85vw] -translate-x-full flex-col overflow-y-auto border-e border-border bg-background transition-transform duration-200 lg:hidden">
+    <div class="flex items-center justify-between border-b border-border px-5 py-4"><img src="${LOGO_FULL}" alt="Grid India" class="h-8 w-auto object-contain"><button data-act="closeMenu" class="rounded-md p-1.5 text-muted-foreground hover:bg-accent" aria-label="Close menu">${icon("x", "size-5")}</button></div>
+    <div class="border-b border-border px-4 py-3"><div class="mb-1 text-xs text-muted-foreground">${t("Acting as")} (demo)</div>${userSelect("")}</div>
+    ${sidebarMenu(secs)}
+    <div class="mt-auto flex items-center justify-between gap-2 border-t border-border px-5 py-3 text-xs text-muted-foreground">${t("Language")} ${langSwitch(true)}</div>
+    <div class="border-t border-border p-3"><button data-act="reset" class="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent">${icon("rotate")} ${t("Reset demo data")}</button><button data-act="logout" class="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm text-destructive hover:bg-destructive/10">${icon("logout")} ${t("Sign out")}</button></div>
+  </div>`;
 }
 
 function loginView() {
-  const pick = [["e1", "Administrator"], ["e2", "HoD — System Operation"], ["e3", "HoD — Market Operation"], ["e7", "Shift In-charge (Team A)"], ["e8", "Employee — Amit Shah (shift engineer)"]];
-  return `<div class="flex min-h-screen items-center justify-center p-4"><div class="w-full max-w-md">
-    <div class="mb-6 text-center"><div class="text-xs font-semibold uppercase tracking-widest text-brand-600">WRLDC</div><h1 class="mt-1 text-2xl font-bold">Regional Shift Roster</h1><p class="muted">Leave &amp; shift replacement management — interactive demo</p></div>
-    <div class="card space-y-2"><div class="card-title">Sign in as a demo user</div>
-      ${pick.map(([id, l]) => `<button data-act="login" data-id="${id}" class="btn-secondary w-full justify-between"><span>${esc(l)}</span><span class="text-xs text-slate-400">${esc(emp(id).name)}</span></button>`).join("")}
-      <p class="pt-2 text-xs text-slate-500">You can switch user at any time from the top bar — e.g. raise a request as an employee, then approve it as the HoD. This demo runs entirely in your browser; the production app (Next.js + PostgreSQL) is in the repository.</p>
-    </div></div></div>`;
+  const pick = [["e1", "Administrator"], ["e2", "HoD — System Operation"], ["e3", "HoD — Market Operation"], ["e7", "Shift In-charge (Team A)"], ["e8", "Employee — shift engineer"]];
+  const year = new Date().getFullYear();
+  return `<div class="flex min-h-screen items-center justify-center p-4 lg:p-8" style="background:#eef2f7">
+  <div class="flex w-full max-w-[900px] overflow-hidden rounded-2xl" style="box-shadow:0 20px 60px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.07)">
+    <div class="relative hidden w-[400px] shrink-0 flex-col overflow-hidden lg:flex" style="background:#0B2A5B">
+      <div class="h-[3px] w-full shrink-0" style="background:#E8821C"></div>
+      <div class="relative z-10 flex h-full flex-col px-10 py-10">
+        <div class="mt-4 flex flex-col items-center gap-6 text-center">
+          <div class="relative"><div class="flex size-32 items-center justify-center rounded-full" style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14)"><img src="${LOGO_ICON}" alt="Grid India" width="108" height="108" class="object-contain"></div><span class="absolute right-1 top-1 size-3 rounded-full border-2 border-[#0B2A5B]" style="background:#E8821C"></span></div>
+          <div class="space-y-1"><h1 class="text-[26px] font-bold uppercase leading-none tracking-tight text-white">GRID-INDIA</h1><p class="text-[10px] font-semibold uppercase tracking-[0.18em]" style="color:rgba(255,255,255,.45)">Grid Controller Of India Limited</p></div>
+          <div class="flex w-full items-center gap-3 px-4"><div class="h-px flex-1" style="background:rgba(255,255,255,.1)"></div><div class="flex gap-1"><span class="size-1 rounded-full" style="background:#E8821C"></span><span class="size-1 rounded-full" style="background:rgba(232,130,28,.4)"></span><span class="size-1 rounded-full" style="background:rgba(232,130,28,.15)"></span></div><div class="h-px flex-1" style="background:rgba(255,255,255,.1)"></div></div>
+          <p class="max-w-[240px] text-center text-[12px] leading-relaxed" style="color:rgba(255,255,255,.55)">WRLDC regional shift roster — leave, rotation and automated shift replacement</p>
+        </div>
+        <div class="mt-auto pt-8"><p class="mb-3 text-center text-[9px] font-semibold uppercase tracking-[0.18em]" style="color:rgba(255,255,255,.25)">Shift cycle</p><div class="flex flex-wrap justify-center gap-1.5">${["M 08:30", "E 14:30", "N 20:30", "OFF"].map((r) => `<span class="rounded px-2 py-[3px] font-mono text-[9px] font-semibold" style="background:rgba(255,255,255,.05);color:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.09)">${r}</span>`).join("")}</div><p class="mt-6 text-center text-[9px] tracking-wide" style="color:rgba(255,255,255,.22)">© ${year} Grid India · Ministry of Power, Govt. of India</p></div>
+      </div>
+    </div>
+    <div class="flex min-w-0 flex-1 flex-col justify-center bg-white"><div class="mx-auto w-full max-w-[380px] px-6 py-10 sm:px-8">
+      <div class="mb-8 flex items-center gap-3 lg:hidden"><img src="${LOGO_ICON}" alt="Grid India" width="44" height="44" class="object-contain"><div><div class="text-sm font-bold">Grid India · WRLDC</div><div class="text-[10px] text-muted-foreground">Regional Shift Roster</div></div></div>
+      <div class="mb-6"><h2 class="text-2xl font-bold tracking-tight">Sign in</h2><p class="mt-1.5 text-sm text-muted-foreground">Interactive demo — choose a demo user</p></div>
+      <div class="space-y-2">${pick.map(([id, l]) => `<button data-act="login" data-id="${id}" class="btn-secondary h-11 w-full justify-between"><span>${esc(l)}</span><span class="text-xs text-muted-foreground">${esc(emp(id).name)}</span></button>`).join("")}</div>
+      <p class="mt-4 text-xs leading-relaxed text-muted-foreground">You can switch user at any time from the top bar — e.g. raise a request as an employee, then approve it as the HoD. This demo runs entirely in your browser; the production app (Next.js + PostgreSQL) is in the repository.</p>
+      <p class="mt-8 text-center text-xs text-muted-foreground">© ${year} Grid India · WRLDC Shift Roster</p>
+    </div></div>
+  </div></div>`;
 }
 
 // ---------- dashboard ----------
@@ -321,9 +438,15 @@ document.addEventListener("submit", (ev) => {
 });
 
 document.addEventListener("click", (ev) => {
+  // Close header popovers on outside clicks.
+  ["bellPop", "userPop"].forEach((id) => { const p = document.getElementById(id); if (p && !p.classList.contains("hidden") && !p.parentElement.contains(ev.target)) p.classList.add("hidden"); });
   const el = ev.target.closest("[data-act]"); if (!el || el.tagName === "SELECT" || el.type === "checkbox") return;
   const u = me(); const act = el.dataset.act;
   if (act === "openMenu" || act === "closeMenu") { const open = act === "openMenu"; document.getElementById("sidenav").classList.toggle("-translate-x-full", !open); document.querySelector(".menu-backdrop").classList.toggle("hidden", !open); document.body.style.overflow = open ? "hidden" : ""; return; }
+  if (act === "collapse") { ui.collapsed = !ui.collapsed; localStorage.setItem("srm_sidebar_collapse", ui.collapsed ? "1" : "0"); document.body.classList.toggle("sidebar-collapse", ui.collapsed); el.classList.toggle("rotate-180", ui.collapsed); return; }
+  if (act === "lang") { ui.lang = el.dataset.lang; localStorage.setItem("srm_lang", ui.lang); document.documentElement.lang = ui.lang; render(); return; }
+  if (act === "bell" || act === "userMenu") { const id = act === "bell" ? "bellPop" : "userPop"; const other = act === "bell" ? "userPop" : "bellPop"; document.getElementById(other).classList.add("hidden"); document.getElementById(id).classList.toggle("hidden"); return; }
+  if (act === "readOne") { const n = S.notifications.find((x) => x.id === el.dataset.id); if (n) { n.read = true; save(); } if (!n || !n.link || location.hash === n.link) { ev.preventDefault(); render(); } return; }
   if (act === "login") { S.currentUserId = el.dataset.id; save(); flash = { msg: `Now acting as ${emp(el.dataset.id).name}.` }; render(); }
   else if (act === "logout") { S.currentUserId = null; save(); location.hash = "#/"; render(); }
   else if (act === "reset") { if (confirm("Reset all demo data?")) { const cur = S.currentUserId; resetDemo(); S.currentUserId = cur; save(); flash = { msg: "Demo data reset." }; location.hash = "#/"; render(); } }
@@ -342,6 +465,7 @@ document.addEventListener("change", (ev) => {
   else if (el.dataset.act === "weeklyOff") run(() => { const e = emp(el.dataset.id); e.weeklyOff = el.value === "" ? null : Number(el.value); audit({ entity: "Employee", entityId: e.id, action: "UPDATED", actor: u, subjectName: e.name, remarks: `weeklyOff = ${el.value || "rotational"}` }); return `${e.name} updated.`; });
 });
 
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") ["bellPop", "userPop"].forEach((id) => document.getElementById(id)?.classList.add("hidden")); });
 window.addEventListener("hashchange", render);
 load();
 render();

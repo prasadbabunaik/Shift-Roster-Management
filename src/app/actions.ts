@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import type { Role, ShiftCategory, UnavailabilityType } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { act, str } from "@/lib/action";
-import { createSession, destroySession, requireUser, type CurrentUser } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { createSession, destroySession, requireUser, VIEW_AS_COOKIE, VIEW_AS_ROLES, type CurrentUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { UserError } from "@/lib/errors";
 import { applyLeave, cancelLeave, decideLeave } from "@/lib/leave";
@@ -34,6 +36,18 @@ export async function login(_: unknown, f: FormData) {
 export async function logout() {
   await destroySession();
   redirect("/login");
+}
+
+/** Administrator "View as" another role (menus and permissions follow it). Empty value returns to admin. */
+export async function setViewAsAction(role: string) {
+  const u = await requireUser();
+  if (!u.realRoles.includes("ADMIN")) throw new Error("Only administrators can view as another role.");
+  const c = await cookies();
+  const next = (VIEW_AS_ROLES as readonly string[]).includes(role) ? role : null;
+  if (next) c.set(VIEW_AS_COOKIE, next, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 12 * 3600 });
+  else c.delete(VIEW_AS_COOKIE);
+  await audit({ entity: "Auth", entityId: u.id, action: next ? "VIEW_AS" : "VIEW_AS_END", actor: actor(u), newStatus: next ?? "ADMIN" });
+  revalidatePath("/", "layout");
 }
 
 export async function changePassword(f: FormData) {

@@ -2,7 +2,9 @@
 
 A web application for employee leave, shift rostering and **automated, fair shift replacement** with an HoD approval workflow.
 
-**Stack:** Next.js 15 (App Router, TypeScript, server actions) · PostgreSQL · Prisma · Tailwind CSS · ExcelJS / PDFKit exports.
+**Stack:** Next.js 15 (App Router, TypeScript, server actions) · PostgreSQL · Prisma · Tailwind CSS · lucide icons · sonner toasts · ExcelJS / PDFKit exports.
+
+**UI:** same look and shell as the FTC Communication Portal (Grid-India branding, light-blue collapsible sidebar, gradient-accented fixed header, navy/saffron sign-in page, GovLoader).
 
 ## What it does
 
@@ -20,6 +22,7 @@ A web application for employee leave, shift rostering and **automated, fair shif
 | Dashboard | Total / available / on leave / pending approvals / replacements approved / unfilled shifts, department-wise duty distribution, shortages for the next 7 days, replacements in progress, my upcoming shifts. |
 | Reports (Excel + PDF) | Duty ledger (the fairness table), replacement history, department-wise distribution, leave history, approval turnaround, rejection history, shift coverage, roster. |
 | Admin config (no code changes) | Reference start date, priority rules (order), rest period, reminder/escalation hours, approver mode, weekly-off and holiday handling, department & HoD mapping, employee & eligibility master, shift master, holiday calendar, HoD delegation. |
+| Interface | Collapsible sidebar (icons only, expands on hover; state remembered) with sectioned menu and badges · fixed header with page title, **English / हिंदी** switch, notification bell popover (polls every 30s, mark read / mark all read), user menu · **session inactivity timer** with a 2-minute warning and automatic sign-out (`NEXT_PUBLIC_IDLE_MINUTES`, default 30) · admin-only **"viewing now"** presence chip and **"View as" HoD / Shift In-charge / Employee** (menus and permissions follow the chosen role; audited) · toasts for action results · full-screen GovLoader on sign-in and page loads · mobile drawer and footer. |
 | Audit | Every transaction records the actor, employee, timestamp, previous → revised status and remarks: leave, replacement iterations, approvals and rejections, overrides, master and settings changes (before/after), logins and report exports. |
 
 ## Priority algorithm
@@ -48,7 +51,7 @@ These are places where the spec was ambiguous, or would cause problems if taken 
 
 ## Live demo (GitHub Pages)
 
-**https://prasadbabunaik.github.io/Shift-Roster-Management/** is a browser-only demo in `docs/`. It runs the same replacement engine and rules, ported to JavaScript, against demo data stored in each visitor's `localStorage`. You switch between users from the top bar instead of logging in. It has no server, no real email, and no shared data between users. **Do not deploy `docs/` as the product**: the production application is the Next.js + PostgreSQL app below. If you change the demo's markup, rebuild its CSS with `node docs/build/build-css.mjs`.
+**https://prasadbabunaik.github.io/Shift-Roster-Management/** is a browser-only demo in `docs/`. It runs the same replacement engine and rules, ported to JavaScript, against demo data stored in each visitor's `localStorage`. You switch between users from the top bar instead of logging in. It has no server, no real email, and no shared data between users. **Do not deploy `docs/` as the product**: the production application is the Next.js + PostgreSQL app below. The demo uses the same theme as the app: `node docs/build/build-css.mjs` regenerates its CSS from `src/app/globals.css` and rebuilds the single-file copy — run it after changing either.
 
 ## Running locally
 
@@ -80,6 +83,7 @@ npm start -- -p 3000                         # run under systemd
 
 - Put Nginx in front as a reverse proxy to `127.0.0.1:3000` with TLS.
 - Scheduled jobs: every 5 minutes, either `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://host/api/jobs/tick` or `npm run jobs:tick` from cron or a systemd timer.
-- Set `APP_URL` for links in emails. Optionally set `NEXT_PUBLIC_ORG_NAME` (defaults to `WRLDC`).
+- Set `APP_URL` for links in emails. Optionally set `NEXT_PUBLIC_ORG_NAME` (defaults to `WRLDC`) and `NEXT_PUBLIC_IDLE_MINUTES` (inactivity sign-out, default 30; `NEXT_PUBLIC_*` values are fixed at build time).
+- The Grid-India logos are in `public/` (`logo-full.png`, `logo-icon.png`). The UI uses the Inter font when installed and falls back to system fonts; it makes no external font requests, so it works on an isolated network.
 
 All times are IST (UTC+05:30). Shifts whose end time is before their start time run past midnight.
