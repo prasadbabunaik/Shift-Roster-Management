@@ -26,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ["/admin/employees", "Employees & eligibility"],
     ["/admin/departments", "Departments & HoDs"],
     ["/admin/delegations", "HoD delegation"],
+    ["/admin/rotation", "Shift teams & rotation"],
     ["/admin/shifts", "Shift master"],
     ["/admin/holidays", "Holiday calendar"],
     ["/admin/settings", "Rules & settings"],

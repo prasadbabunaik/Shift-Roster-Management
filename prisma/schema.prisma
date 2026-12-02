@@ -97,6 +97,7 @@ model Employee {
   approverAttempts   ReplacementAttempt[] @relation("AttemptApprover")
   notifications      Notification[]
   delegationsAsDelegate HodDelegation[]
+  teamMembership     ShiftTeamMember?
 }
 
 model HodDelegation {
@@ -265,4 +266,23 @@ model Setting {
   value     Json
   updatedAt DateTime @updatedAt
   updatedBy String?
+}
+
+/// Rotating shift teams. Each team follows the rotation pattern (Setting "rotationPattern")
+/// shifted by `offsetDays` from the rotation anchor date.
+model ShiftTeam {
+  id         String            @id @default(cuid())
+  name       String            @unique
+  offsetDays Int               @default(0)
+  members    ShiftTeamMember[]
+  createdAt  DateTime          @default(now())
+}
+
+model ShiftTeamMember {
+  id         String        @id @default(cuid())
+  teamId     String
+  team       ShiftTeam     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  employeeId String        @unique
+  employee   Employee      @relation(fields: [employeeId], references: [id])
+  category   ShiftCategory
 }

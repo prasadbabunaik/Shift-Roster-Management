@@ -19,6 +19,10 @@ export type Settings = {
   weeklyOffBlocksAvailability: boolean;
   holidaysBlockAvailability: boolean;
   shiftReminderHours: number;
+  /** Rotation cycle followed by every shift team, e.g. M M E E N N OFF OFF (shift codes or OFF) */
+  rotationPattern: string[];
+  /** Day on which a team with offset 0 is at position 1 of the pattern */
+  rotationAnchorDate: string;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -32,6 +36,8 @@ export const DEFAULT_SETTINGS: Settings = {
   weeklyOffBlocksAvailability: true,
   holidaysBlockAvailability: false,
   shiftReminderHours: 18,
+  rotationPattern: ["M", "M", "E", "E", "N", "N", "OFF", "OFF"],
+  rotationAnchorDate: "2026-01-05",
 };
 
 export async function getSettings(): Promise<Settings> {

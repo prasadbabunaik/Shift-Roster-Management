@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { coverage } from "@/lib/roster";
 import { addDays, dateOnly, fmtDate, todayIST, ymd } from "@/lib/time";
 import { Badge, Empty, Flash, PageHeader, categoryLabel } from "@/components/ui";
-import { addAssignmentAction, cancelAssignmentAction, copyWeekAction, overrideAction, requestReplacementAction } from "../../actions";
+import { addAssignmentAction, cancelAssignmentAction, overrideAction, requestReplacementAction } from "../../actions";
 
 type SP = Record<string, string | undefined>;
 const COLORS = ["bg-amber-100 text-amber-900", "bg-sky-100 text-sky-900", "bg-indigo-200 text-indigo-900", "bg-emerald-100 text-emerald-900", "bg-rose-100 text-rose-900"];
@@ -143,14 +143,10 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
       {(view === "week" || view === "month") && <GridView {...{ assignments, from, to, color, holidays, u, coverageData: await coverage(from, to), shiftTypes }} />}
       {view === "year" && <YearView assignments={assignments} />}
 
-      {isAdmin && view === "week" && (
-        <form action={copyWeekAction} className="card no-print mt-4 flex flex-wrap items-end gap-2">
-          <div className="w-full text-sm font-semibold">Copy this week&apos;s base roster to another week</div>
-          <input type="hidden" name="from" value={ymd(from)} />
-          <div><label className="label">Target week (Monday)</label><input className="input" type="date" name="to" defaultValue={ymd(addDays(from, 7))} required /></div>
-          <button className="btn">Copy week</button>
-          <span className="muted">Conflicting assignments (leave, rest period, overlaps) are skipped and listed in the audit trail.</span>
-        </form>
+      {isAdmin && (
+        <p className="no-print mt-4 text-sm text-slate-500">
+          The base roster is generated from the team rotation — <Link className="link" href="/admin/rotation">Shift teams &amp; rotation</Link>.
+        </p>
       )}
     </div>
   );

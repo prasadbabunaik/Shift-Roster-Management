@@ -13,7 +13,8 @@ A web application for employee leave, shift rostering and **automated, fair shif
 | Availability | Employees record meetings, training, official assignments, personal commitments, comp-offs and ad-hoc weekly offs (IST date-time ranges). |
 | Replacement engine | Category I (working level) / Category II (shift in-charge) eligibility set per employee, independent of department. Mandatory checks: eligibility, approved leave, recorded unavailability, existing shifts, **minimum rest period**, fixed weekly off, holidays (optional), and already being proposed for an overlapping shift. Candidates are ranked by configurable priority rules and the top one is proposed to the approving HoD. **On rejection the next candidate is proposed automatically**, and rejected employees are excluded for that shift until the list runs out. Availability is checked again at approval time. |
 | Transparency | Each request shows the full ranked list used at every iteration, the duty counts, the eligible-but-unavailable employees **with reasons**, and its own audit trail. |
-| Roster | Day / week / month / year views. Filter by department, employee and category. In-charges shown in bold, replacement duties marked, original (replaced) assignments struck through. Coverage row and shortage detection per shift against the staffing requirements in the shift master. Overlapping assignments are always blocked. A rest-period or eligibility conflict needs a **mandatory override justification**. Admins can manually reassign a shift with a justification, and copy a week's roster. |
+| Roster | Day / week / month / year views. Filter by department, employee and category. In-charges shown in bold, replacement duties marked, original (replaced) assignments struck through. Coverage row and shortage detection per shift against the staffing requirements in the shift master. Overlapping assignments are always blocked. A rest-period or eligibility conflict needs a **mandatory override justification**. Admins can manually reassign a shift with a justification. |
+| Rotation | Shift teams follow a configurable cycle (default **M M E E N N OFF OFF**, 8 days). Each team has an offset; 4 teams 2 days apart put exactly one team on every shift every day. The admin page shows the next two cycles, checks coverage (gaps or double-booked shifts), checks team strength against staffing requirements, and **generates or publishes the roster** for any period. Re-running is safe; slots blocked by leave or rest are skipped and reported. |
 | Notifications | In-app for every event in the spec. Email via Microsoft Graph and Teams via webhook when configured (`.env`). |
 | Scheduled jobs | Approval reminder → escalation (to delegate, then admin) on timeout. Requests still pending when the shift starts become *unfilled*. Upcoming-shift reminders. |
 | Dashboard | Total / available / on leave / pending approvals / replacements approved / unfilled shifts, department-wise duty distribution, shortages for the next 7 days, replacements in progress, my upcoming shifts. |
@@ -35,13 +36,14 @@ These are places where the spec was ambiguous, or would cause problems if taken 
 4. **Rest period default is 12h.** With the current timings (6h Morning, 6h Evening, 12h Night) this blocks a same-day Morning + Evening double and Night → next-day Evening, but allows Evening → next Morning (exactly 12h). If your duty rules permit a Morning + Evening double, lower it in settings.
 5. **The replacement employee is never asked.** The spec only has the HoD approve. The candidate gets a notification but cannot accept or decline. If consent is needed, it adds one step before the HoD.
 6. **Raw duty counts are unfair to new joiners and across tenures.** Someone who joins after the reference date starts at 0 and absorbs the next several duties. Night and weekend replacements also weigh the same as a weekday morning. With a 12h Night and 6h Morning/Evening this matters more: covering a night counts the same as covering a 6h morning. Weighting by hours is the recommended next rule. Possible later rules: count per month of eligibility, or a weighted count.
-7. **Exhausted requests** notify shift in-charges and admins, show as *Unfilled shifts* on the dashboard, and can be re-run or covered by a manual override. There is no automatic "relax the rules" fallback, deliberately.
+7. **Consecutive nights.** With 12h nights and a 12h rest rule, someone who has just finished their second night (08:30) is legally available for a *third* night that evening, on their first "off" day, and with 0 duties they rank first. A "maximum consecutive nights" rule (or "do not use the first off-day after nights") is recommended; it is not enforced yet.
+8. **Exhausted requests** notify shift in-charges and admins, show as *Unfilled shifts* on the dashboard, and can be re-run or covered by a manual override. There is no automatic "relax the rules" fallback, deliberately.
 
 ## Not done yet
 
 - **Microsoft Entra ID SSO is not wired in.** Login currently uses email and password (bcrypt, signed HTTP-only session cookie, 12h). Entra/OIDC needs your tenant's app registration. The session layer (`src/lib/auth.ts`) is the single place to add it.
 - Email and Teams delivery is implemented but untested here (needs tenant credentials).
-- No bulk employee import (CSV/HRMS) or automatic roster *generation*; the roster is entered per assignment or copied week to week.
+- No bulk employee import (CSV/HRMS).
 - No database migrations folder yet (uses `prisma db push`). Run `prisma migrate dev --name init` before the first production deployment.
 
 ## Live demo (GitHub Pages)
@@ -54,7 +56,7 @@ These are places where the spec was ambiguous, or would cause problems if taken 
 cp .env.example .env              # set DATABASE_URL, AUTH_SECRET (32+ chars), CRON_SECRET
 npm install
 npx prisma db push                # create tables
-npm run db:seed -- --reset        # demo data: 36 staff, 5 shift teams, ~105 days of roster; shifts Morning 08:30–14:30, Evening 14:30–20:30, Night 20:30–08:30
+npm run db:seed -- --reset        # demo data: 36 staff, 4 shift teams on the M M E E N N OFF OFF rotation, ~105 days of roster; shifts Morning 08:30–14:30, Evening 14:30–20:30, Night 20:30–08:30
 npm run dev                       # http://localhost:3000
 ```
 

@@ -136,4 +136,19 @@ d("replacement workflow (integration)", () => {
     await prisma.shiftType.update({ where: { id: night.id }, data: { startTime: "20:30", endTime: "08:30" } });
     await roster.retimeShiftType(night.id, { id: admin.id, name: admin.name, roles: admin.roles });
   });
+
+  it("generates the roster from the team rotation, idempotently and with full coverage", async () => {
+    const { prisma } = lib;
+    const { generateRoster } = await import("@/lib/rotation");
+    const { addDays, todayIST, ymd } = await import("@/lib/time");
+    const admin = await prisma.employee.findUniqueOrThrow({ where: { email: "admin@wrldc.example" } });
+    const actor = { id: admin.id, name: admin.name, roles: admin.roles };
+    const from = ymd(addDays(todayIST(), 50));
+    const to = ymd(addDays(todayIST(), 65)); // 16 days = two full cycles
+    const first = await generateRoster(from, to, actor);
+    expect(first.created).toBe(16 * 3 * 4); // 16 days × 3 shifts × (1 in-charge + 3 working)
+    expect(first.skipped).toEqual([]);
+    const again = await generateRoster(from, to, actor);
+    expect(again.created).toBe(0);
+  });
 });

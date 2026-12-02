@@ -10,7 +10,8 @@ import { audit } from "@/lib/audit";
 import { UserError } from "@/lib/errors";
 import { applyLeave, cancelLeave, decideLeave } from "@/lib/leave";
 import { cancelReplacementRequest, createReplacementRequest, decideAttempt, retryExhausted } from "@/lib/replacement";
-import { addAssignment, cancelAssignment, copyWeek, overrideReassign, retimeShiftType } from "@/lib/roster";
+import { addAssignment, cancelAssignment, overrideReassign, retimeShiftType } from "@/lib/roster";
+import { checkCoverage, generateRoster, OFF, parsePattern } from "@/lib/rotation";
 import { getSettings, PRIORITY_RULES, saveSettings, type PriorityRule, type Settings } from "@/lib/settings";
 import { dateOnly, parseLocalDateTime } from "@/lib/time";
 
@@ -186,14 +187,6 @@ export async function overrideAction(f: FormData) {
   });
 }
 
-export async function copyWeekAction(f: FormData) {
-  const u = await requireUser("ADMIN");
-  await act(async () => {
-    const r = await copyWeek(str(f, "from"), str(f, "to"), actor(u));
-    return `Copied ${r.created} assignment(s); skipped ${r.skipped.length} due to conflicts.`;
-  });
-}
-
 // ---------- Notifications ----------
 export async function markAllReadAction() {
   const u = await requireUser();
@@ -356,6 +349,7 @@ export async function saveSettingsAction(f: FormData) {
     if (!rules.length) throw new UserError("At least one priority rule is required.");
     if (new Set(rules).size !== rules.length) throw new UserError("Each priority rule may only appear once.");
     const next: Settings = {
+      ...before,
       referenceStartDate: dateOnly(str(f, "referenceStartDate")).toISOString().slice(0, 10),
       restPeriodHours: num("restPeriodHours", 0, 48),
       approvalReminderHours: num("approvalReminderHours", 1, 168),
@@ -371,5 +365,85 @@ export async function saveSettingsAction(f: FormData) {
     await saveSettings(next, u.id);
     await audit({ entity: "Settings", entityId: "global", action: "UPDATED", actor: actor(u), data: { before, after: next } as never });
     return "Configuration saved.";
+  });
+}
+
+// ---------- Admin: rotation & teams ----------
+export async function saveRotationAction(f: FormData) {
+  const u = await requireUser("ADMIN");
+  await act(async () => {
+    const before = await getSettings();
+    const pattern = parsePattern(str(f, "pattern"));
+    const codes = (await prisma.shiftType.findMany({ where: { active: true } })).map((t) => t.code);
+    const bad = pattern.filter((c) => c !== OFF && !codes.includes(c));
+    if (pattern.length < 2 || pattern.length > 42) throw new UserError("Pattern must have 2–42 entries.");
+    if (bad.length) throw new UserError(`Unknown shift code(s): ${[...new Set(bad)].join(", ")}. Use ${codes.join(", ")} or OFF.`);
+    const anchor = dateOnly(str(f, "anchor")).toISOString().slice(0, 10);
+    await saveSettings({ rotationPattern: pattern, rotationAnchorDate: anchor }, u.id);
+    await audit({ entity: "Settings", entityId: "rotation", action: "UPDATED", actor: actor(u), remarks: `${before.rotationPattern.join(" ")} (from ${before.rotationAnchorDate}) → ${pattern.join(" ")} (from ${anchor})` });
+    const teams = await prisma.shiftTeam.findMany();
+    const problems = checkCoverage(pattern, teams, codes);
+    return `Rotation saved.${problems.length ? ` Coverage warning: ${problems.slice(0, 3).join("; ")}${problems.length > 3 ? "…" : ""}` : ""}`;
+  });
+}
+
+export async function saveTeamAction(f: FormData) {
+  const u = await requireUser("ADMIN");
+  await act(async () => {
+    const id = str(f, "id");
+    const data = { name: str(f, "name"), offsetDays: Number(str(f, "offsetDays") || 0) };
+    if (!data.name) throw new UserError("Team name is required.");
+    if (!Number.isInteger(data.offsetDays) || data.offsetDays < 0 || data.offsetDays > 41) throw new UserError("Offset must be 0–41 days.");
+    try {
+      const t = id ? await prisma.shiftTeam.update({ where: { id }, data }) : await prisma.shiftTeam.create({ data });
+      await audit({ entity: "ShiftTeam", entityId: t.id, action: id ? "UPDATED" : "CREATED", actor: actor(u), data });
+    } catch (e) {
+      if ((e as { code?: string }).code === "P2002") throw new UserError("A team with that name already exists.");
+      throw e;
+    }
+    return "Team saved. Generate the roster to apply changes to future dates.";
+  });
+}
+
+export async function deleteTeamAction(f: FormData) {
+  const u = await requireUser("ADMIN");
+  await act(async () => {
+    const t = await prisma.shiftTeam.delete({ where: { id: str(f, "id") } });
+    await audit({ entity: "ShiftTeam", entityId: t.id, action: "DELETED", actor: actor(u), remarks: t.name });
+    return "Team removed. Already generated assignments are unchanged.";
+  });
+}
+
+export async function addTeamMemberAction(f: FormData) {
+  const u = await requireUser("ADMIN");
+  await act(async () => {
+    const teamId = str(f, "teamId");
+    const employeeId = str(f, "employeeId");
+    const category = str(f, "category") as ShiftCategory;
+    const e = await prisma.employee.findUniqueOrThrow({ where: { id: employeeId } });
+    if (category === "IN_CHARGE" && !e.eligibleInCharge) throw new UserError(`${e.name} is not eligible for Shift In-charge duty.`);
+    if (category === "WORKING" && !e.eligibleWorking) throw new UserError(`${e.name} is not eligible for working-level duty.`);
+    const existing = await prisma.shiftTeamMember.findUnique({ where: { employeeId }, include: { team: true } });
+    if (existing) throw new UserError(`${e.name} is already in ${existing.team.name}. Remove them there first.`);
+    await prisma.shiftTeamMember.create({ data: { teamId, employeeId, category } });
+    await audit({ entity: "ShiftTeam", entityId: teamId, action: "MEMBER_ADDED", actor: actor(u), subjectName: e.name, remarks: category });
+    return `${e.name} added.`;
+  });
+}
+
+export async function removeTeamMemberAction(f: FormData) {
+  const u = await requireUser("ADMIN");
+  await act(async () => {
+    const m = await prisma.shiftTeamMember.delete({ where: { id: str(f, "id") }, include: { employee: true } });
+    await audit({ entity: "ShiftTeam", entityId: m.teamId, action: "MEMBER_REMOVED", actor: actor(u), subjectName: m.employee.name });
+    return `${m.employee.name} removed from team. Their already generated shifts are unchanged.`;
+  });
+}
+
+export async function generateRosterAction(f: FormData) {
+  const u = await requireUser("ADMIN");
+  await act(async () => {
+    const r = await generateRoster(str(f, "from"), str(f, "to"), actor(u));
+    return `Roster generated: ${r.created} assignment(s) created, ${r.skipped.length} skipped${r.skipped.length ? ` (e.g. ${r.skipped.slice(0, 3).join("; ")}) — full list in the audit trail` : ""}.`;
   });
 }

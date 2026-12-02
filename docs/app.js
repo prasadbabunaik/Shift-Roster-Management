@@ -140,7 +140,7 @@ function rosterView(u, q) {
      <div class="flex gap-1"><a class="btn-secondary" href="${qs({ date: prev })}" aria-label="Previous">‹</a><a class="btn-secondary" href="${qs({ date: T.todayStr() })}">Today</a><a class="btn-secondary" href="${qs({ date: next })}" aria-label="Next">›</a></div>
      <select class="input w-56" data-act="nav" data-base="${esc(qs({ dept: "" }))}" data-param="dept"><option value="">All departments</option>${S.depts.map((d) => opt(d.id, d.name, q.dept === d.id)).join("")}</select>
      <a class="btn-secondary" href="${qs({ mine: q.mine ? "" : "1" })}">${q.mine ? "Show everyone" : "Only my shifts"}</a></div>
-     <div class="mb-3 flex flex-wrap gap-3 text-xs text-slate-600">${S.shiftTypes.map((s) => `<span class="rounded px-1.5 py-0.5 ${color(s.id)}">${s.code} = ${esc(s.name)} ${s.startTime}–${s.endTime}</span>`).join("")}<span><b>Bold</b> = Shift In-charge</span><span class="rounded bg-purple-100 px-1.5 text-purple-800">◆ replacement duty</span><span class="line-through">struck</span> = original (replaced)</div>`;
+     <div class="mb-3 flex flex-wrap gap-3 text-xs text-slate-600">${S.shiftTypes.map((s) => `<span class="rounded px-1.5 py-0.5 ${color(s.id)}">${s.code} = ${esc(s.name)} ${s.startTime}–${s.endTime}</span>`).join("")}<span>Rotation: ${S.rotation ? S.rotation.pattern.join(" ") : ""} (4 teams, 2 days apart)</span><span><b>Bold</b> = Shift In-charge</span><span class="rounded bg-purple-100 px-1.5 text-purple-800">◆ replacement duty</span><span class="line-through">struck</span> = original (replaced)</div>`;
   if (view === "day") {
     const canEdit = hasRole(u, "SHIFT_INCHARGE");
     html += S.shiftTypes.map((st) => {

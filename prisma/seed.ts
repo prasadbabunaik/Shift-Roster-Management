@@ -1,8 +1,10 @@
-/* Demo data: a regional control room with 3 shifts (Morning 08:30–14:30, Evening 14:30–20:30, Night 20:30–08:30) run by 5 rotating teams,
+/* Demo data: a regional control room with 4 teams on an 8-day M M E E N N OFF OFF rotation, 3 shifts (Morning 08:30–14:30, Evening 14:30–20:30, Night 20:30–08:30) run by 5 rotating teams,
  * plus day-staff from other departments who form the wider replacement pool. */
 import { PrismaClient, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { addDays, shiftInterval, todayIST, dateOnly } from "../src/lib/time";
+import { DEFAULT_SETTINGS } from "../src/lib/settings";
+import { rotationCode, suggestedOffsets } from "../src/lib/rotation";
 
 const prisma = new PrismaClient();
 const PASSWORD = process.env.SEED_PASSWORD ?? "Password@123";
@@ -18,6 +20,8 @@ async function main() {
       prisma.unavailability.deleteMany(),
       prisma.leaveRequest.deleteMany(),
       prisma.hodDelegation.deleteMany(),
+      prisma.shiftTeamMember.deleteMany(),
+      prisma.shiftTeam.deleteMany(),
       prisma.department.updateMany({ data: { hodId: null } }),
       prisma.employee.deleteMany(),
       prisma.department.deleteMany(),
@@ -76,17 +80,17 @@ async function main() {
     await prisma.department.update({ where: { id: D[code].id }, data: { hodId: hods[code].id } });
   }
 
-  // 5 shift teams (A–E): 1 shift in-charge + 3 working-level engineers each.
+  // 4 shift teams (A–D) on an 8-day cycle M M E E N N OFF OFF, offset 2 days apart:
+  // every day exactly one team is on each shift and one team is off. Each team: 1 in-charge + 3 working.
   const teamNames = [
     ["Prakash Rao", "Amit Shah", "Neha Gupta", "Rohan Mehta"],
     ["Sunil Pawar", "Kavita Nair", "Arjun Singh", "Pooja Jain"],
     ["Deepak Verma", "Sneha Kulkarni", "Rahul Bhosale", "Isha Trivedi"],
     ["Manoj Tiwari", "Priya Menon", "Karan Malhotra", "Divya Reddy"],
-    ["Ashok Yadav", "Swati Joshi", "Nikhil Chavan", "Ritu Saxena"],
   ];
-  const teamDept = ["SO", "SO", "MO", "SO", "SCADA"];
+  const teamDept = ["SO", "SO", "MO", "SO"];
   const teams: { ic: string; w: string[] }[] = [];
-  for (let t = 0; t < 5; t++) {
+  for (let t = 0; t < teamNames.length; t++) {
     const [icName, ...wNames] = teamNames[t];
     const ic = await mk({ name: icName, dept: teamDept[t], designation: "Senior Manager (Shift In-charge)", roles: ["SHIFT_INCHARGE", "EMPLOYEE"], inCharge: true, weeklyOff: null });
     const w = [];
@@ -99,6 +103,7 @@ async function main() {
     ["Ganesh Kale", "MO", true], ["Shalini Pillai", "MO", false], ["Harish Bhat", "SCADA", false], ["Lata Mane", "SCADA", true],
     ["Omkar Sawant", "IT", false], ["Farah Khan", "SL", false], ["Tushar Ghosh", "SL", true], ["Varsha Naik", "SO", false],
     ["Yogesh Shinde", "SO", true], ["Bhavna Desai", "MO", false],
+    ["Ashok Yadav", "SCADA", true], ["Swati Joshi", "SCADA", false], ["Nikhil Chavan", "SCADA", false], ["Ritu Saxena", "SCADA", false],
   ] as const;
   const poolIds: string[] = [];
   for (const [name, dept, ic] of pool) {
@@ -121,17 +126,27 @@ async function main() {
   const refDate = addDays(today, -60);
   await prisma.setting.create({ data: { key: "referenceStartDate", value: refDate.toISOString().slice(0, 10) } });
 
-  // Rotation: team t on day d is at position (d - t) mod 5 → 0=M, 1=E, 2=N, 3/4=off.
-  const epoch = dateOnly("2026-01-05");
+  const pattern = DEFAULT_SETTINGS.rotationPattern;
+  const anchor = dateOnly(DEFAULT_SETTINGS.rotationAnchorDate);
+  const offsets = suggestedOffsets(pattern.length, teams.length); // 0, 2, 4, 6
+  for (let t = 0; t < teams.length; t++) {
+    await prisma.shiftTeam.create({
+      data: {
+        name: `Team ${String.fromCharCode(65 + t)}`,
+        offsetDays: offsets[t],
+        members: { create: [{ employeeId: teams[t].ic, category: "IN_CHARGE" }, ...teams[t].w.map((employeeId) => ({ employeeId, category: "WORKING" as const }))] },
+      },
+    });
+  }
+  const byCode = Object.fromEntries(shifts.map((x) => [x.code, x]));
   const from = addDays(today, -60);
   const to = addDays(today, 45);
   const rows = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    const di = Math.round((d.getTime() - epoch.getTime()) / 86_400_000);
-    for (let t = 0; t < 5; t++) {
-      const pos = (((di - t) % 5) + 5) % 5;
-      if (pos > 2) continue;
-      const st = shifts[pos];
+    for (let t = 0; t < teams.length; t++) {
+      const code = rotationCode(pattern, anchor, offsets[t], d);
+      if (code === "OFF") continue;
+      const st = byCode[code];
       const iv = shiftInterval(d, st.startTime, st.endTime);
       rows.push({ date: d, shiftTypeId: st.id, employeeId: teams[t].ic, category: "IN_CHARGE" as const, ...iv, createdById: admin.id });
       for (const w of teams[t].w) rows.push({ date: d, shiftTypeId: st.id, employeeId: w, category: "WORKING" as const, ...iv, createdById: admin.id });

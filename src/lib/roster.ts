@@ -106,36 +106,6 @@ export async function overrideReassign(id: string, newEmployeeId: string, reason
   return newId;
 }
 
-/** Copies all active assignments of a 7-day block onto another 7-day block, skipping conflicts. */
-export async function copyWeek(fromMonday: string, toMonday: string, actor: Actor) {
-  const from = dateOnly(fromMonday);
-  const to = dateOnly(toMonday);
-  const delta = Math.round((to.getTime() - from.getTime()) / 86_400_000);
-  if (delta === 0) throw new UserError("Source and target weeks are the same.");
-  const src = await prisma.shiftAssignment.findMany({
-    where: { date: { gte: from, lte: addDays(from, 6) }, status: { in: ["ACTIVE", "REPLACED"] }, isReplacement: false },
-    include: { shiftType: true },
-  });
-  let created = 0;
-  const skipped: string[] = [];
-  const settings = await getSettings();
-  for (const s of src) {
-    const date = addDays(s.date, delta);
-    const iv = shiftInterval(date, s.shiftType.startTime, s.shiftType.endTime);
-    const problems = await conflictsFor(s.employeeId, { date, ...iv, category: s.category }, settings);
-    if (problems.length) {
-      skipped.push(`${fmtDate(date)} ${s.shiftType.code}: ${problems[0]}`);
-      continue;
-    }
-    await prisma.shiftAssignment.create({
-      data: { date, shiftTypeId: s.shiftTypeId, employeeId: s.employeeId, category: s.category, ...iv, createdById: actor.id },
-    });
-    created++;
-  }
-  await audit({ entity: "Roster", entityId: toMonday, action: "COPY_WEEK", actor, remarks: `Copied ${created} assignment(s) from week of ${fromMonday}; skipped ${skipped.length}.`, data: { skipped } });
-  return { created, skipped };
-}
-
 /** Required vs. assigned staffing for each shift/day in a range. */
 export async function coverage(from: Date, to: Date) {
   const [types, assignments] = await Promise.all([
