@@ -10,7 +10,7 @@ import { audit } from "@/lib/audit";
 import { UserError } from "@/lib/errors";
 import { applyLeave, cancelLeave, decideLeave } from "@/lib/leave";
 import { cancelReplacementRequest, createReplacementRequest, decideAttempt, retryExhausted } from "@/lib/replacement";
-import { addAssignment, cancelAssignment, copyWeek, overrideReassign } from "@/lib/roster";
+import { addAssignment, cancelAssignment, copyWeek, overrideReassign, retimeShiftType } from "@/lib/roster";
 import { getSettings, PRIORITY_RULES, saveSettings, type PriorityRule, type Settings } from "@/lib/settings";
 import { dateOnly, parseLocalDateTime } from "@/lib/time";
 
@@ -282,9 +282,15 @@ export async function saveShiftTypeAction(f: FormData) {
       active: !!f.get("active"),
     };
     if (!/^\d{2}:\d{2}$/.test(data.startTime) || !/^\d{2}:\d{2}$/.test(data.endTime)) throw new UserError("Times must be HH:MM.");
+    const before = id ? await prisma.shiftType.findUnique({ where: { id } }) : null;
     const s = id ? await prisma.shiftType.update({ where: { id }, data }) : await prisma.shiftType.create({ data });
-    await audit({ entity: "ShiftType", entityId: s.id, action: id ? "UPDATED" : "CREATED", actor: actor(u), data });
-    return id ? "Shift saved. Note: timing changes apply to new assignments only." : "Shift created.";
+    await audit({ entity: "ShiftType", entityId: s.id, action: id ? "UPDATED" : "CREATED", actor: actor(u), data: { before, after: data } as never });
+    if (before && (before.startTime !== data.startTime || before.endTime !== data.endTime)) {
+      const r = await retimeShiftType(s.id, actor(u));
+      return `Shift saved. ${r.changed} upcoming assignment(s) moved to ${data.startTime}–${data.endTime}.` +
+        (r.clashes.length ? ` WARNING: the new timings overlap other shifts for ${r.clashes.length} employee-day(s) (see audit trail) — fix those in the roster.` : "");
+    }
+    return id ? "Shift saved." : "Shift created.";
   });
 }
 

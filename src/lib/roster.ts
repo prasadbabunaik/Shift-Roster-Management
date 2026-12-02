@@ -4,7 +4,7 @@ import { audit } from "./audit";
 import { notify, usersWithRole } from "./notify";
 import { getSettings } from "./settings";
 import { conflictsFor } from "./availability";
-import { addDays, dateOnly, fmtDate, shiftInterval } from "./time";
+import { addDays, dateOnly, fmtDate, shiftInterval, todayIST } from "./time";
 import { UserError } from "./errors";
 import type { Actor } from "./replacement";
 
@@ -152,4 +152,38 @@ export async function coverage(from: Date, to: Date) {
     }
   }
   return out;
+}
+
+/**
+ * Re-applies a shift type's (changed) timings to its rostered assignments from today onward,
+ * so overlap / rest-period checks use the new hours. Completed history is left untouched.
+ * Returns how many were re-timed and which employees now have overlapping shifts.
+ */
+export async function retimeShiftType(shiftTypeId: string, actor: Actor) {
+  const st = await prisma.shiftType.findUniqueOrThrow({ where: { id: shiftTypeId } });
+  const today = todayIST();
+  const rows = await prisma.shiftAssignment.findMany({ where: { shiftTypeId, date: { gte: today }, status: { in: ["ACTIVE", "REPLACED"] } } });
+  let changed = 0;
+  for (const a of rows) {
+    const iv = shiftInterval(a.date, st.startTime, st.endTime);
+    if (iv.startsAt.getTime() === a.startsAt.getTime() && iv.endsAt.getTime() === a.endsAt.getTime()) continue;
+    await prisma.shiftAssignment.update({ where: { id: a.id }, data: iv });
+    changed++;
+  }
+  // Detect overlaps created by the new timings (never silently accepted).
+  const clashes = await prisma.$queryRaw<{ name: string; date: Date }[]>`
+    SELECT DISTINCT e.name, a.date FROM "ShiftAssignment" a
+    JOIN "ShiftAssignment" b ON a."employeeId" = b."employeeId" AND a.id < b.id
+      AND a.status = 'ACTIVE' AND b.status = 'ACTIVE' AND a."startsAt" < b."endsAt" AND b."startsAt" < a."endsAt"
+    JOIN "Employee" e ON e.id = a."employeeId"
+    WHERE (a."shiftTypeId" = ${shiftTypeId} OR b."shiftTypeId" = ${shiftTypeId}) AND a.date >= ${today}
+    ORDER BY a.date LIMIT 20`;
+  await audit({
+    entity: "ShiftType",
+    entityId: shiftTypeId,
+    action: "RETIMED",
+    actor,
+    remarks: `${st.name} now ${st.startTime}–${st.endTime}; ${changed} upcoming assignment(s) re-timed.${clashes.length ? ` Overlaps created: ${clashes.map((c) => `${c.name} ${fmtDate(c.date)}`).join(", ")}` : ""}`,
+  });
+  return { changed, clashes };
 }

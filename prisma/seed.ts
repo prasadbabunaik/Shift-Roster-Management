@@ -1,4 +1,4 @@
-/* Demo data: a regional control room with 3 x 8h shifts run by 5 rotating teams,
+/* Demo data: a regional control room with 3 shifts (Morning 08:30–14:30, Evening 14:30–20:30, Night 20:30–08:30) run by 5 rotating teams,
  * plus day-staff from other departments who form the wider replacement pool. */
 import { PrismaClient, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -107,9 +107,9 @@ async function main() {
 
   const shifts = await Promise.all(
     [
-      ["M", "Morning", "06:00", "14:00", 1],
-      ["E", "Evening", "14:00", "22:00", 2],
-      ["N", "Night", "22:00", "06:00", 3],
+      ["M", "Morning", "08:30", "14:30", 1],
+      ["E", "Evening", "14:30", "20:30", 2],
+      ["N", "Night", "20:30", "08:30", 3],
     ].map(([code, name, startTime, endTime, sortOrder]) =>
       prisma.shiftType.create({
         data: { code: code as string, name: name as string, startTime: startTime as string, endTime: endTime as string, sortOrder: sortOrder as number, requiredWorking: 3, requiredInCharge: 1 },

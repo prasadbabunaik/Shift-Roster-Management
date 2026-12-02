@@ -118,4 +118,22 @@ d("replacement workflow (integration)", () => {
       roster.addAssignment({ date, shiftTypeId: a.shiftTypeId, employeeId: a.employeeId, category: "WORKING", overrideReason: "force", actor: actorOf(admin) }),
     ).rejects.toThrow(/Overlapping shifts are never allowed/);
   });
+
+  it("uses the configured shift timings and re-times upcoming assignments when they change", async () => {
+    const { prisma, roster } = lib;
+    const admin = await prisma.employee.findUniqueOrThrow({ where: { email: "admin@wrldc.example" } });
+    const night = await prisma.shiftType.findUniqueOrThrow({ where: { code: "N" } });
+    expect([night.startTime, night.endTime]).toEqual(["20:30", "08:30"]);
+    const a = await prisma.shiftAssignment.findFirstOrThrow({ where: { shiftTypeId: night.id, status: "ACTIVE", startsAt: { gt: new Date() } } });
+    expect(a.endsAt.getTime() - a.startsAt.getTime()).toBe(12 * 3600_000); // 20:30 → 08:30 next day
+    expect(a.startsAt.toISOString().slice(11, 16)).toBe("15:00"); // 20:30 IST = 15:00 UTC
+
+    await prisma.shiftType.update({ where: { id: night.id }, data: { startTime: "21:00", endTime: "08:30" } });
+    const r = await roster.retimeShiftType(night.id, { id: admin.id, name: admin.name, roles: admin.roles });
+    expect(r.changed).toBeGreaterThan(0);
+    const after = await prisma.shiftAssignment.findUniqueOrThrow({ where: { id: a.id } });
+    expect(after.startsAt.toISOString().slice(11, 16)).toBe("15:30");
+    await prisma.shiftType.update({ where: { id: night.id }, data: { startTime: "20:30", endTime: "08:30" } });
+    await roster.retimeShiftType(night.id, { id: admin.id, name: admin.name, roles: admin.roles });
+  });
 });

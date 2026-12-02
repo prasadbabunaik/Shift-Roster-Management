@@ -17,7 +17,7 @@
  * The production application is the Next.js app in this repository. */
 "use strict";
 
-const STORE_KEY = "srm-demo-v1";
+const STORE_KEY = "srm-demo-v2"; // bump when demo seed data changes
 const DAY = 86400000;
 const IST = 330 * 60000;
 
@@ -91,7 +91,7 @@ function seed() {
   const teamDept = ["SO", "SO", "MO", "SO", "SCADA"];
   const teams = teamNames.map(([ic, ...w], t) => ({ ic: mk({ name: ic, dept: teamDept[t], designation: "Senior Manager (Shift In-charge)", roles: ["SHIFT_INCHARGE", "EMPLOYEE"], inCharge: true, weeklyOff: null }).id, w: w.map((x) => mk({ name: x, dept: teamDept[t], designation: "Engineer (Shift)", weeklyOff: null }).id) }));
   const pool = [["Ganesh Kale", "MO", true], ["Shalini Pillai", "MO", false], ["Harish Bhat", "SCADA", false], ["Lata Mane", "SCADA", true], ["Omkar Sawant", "IT", false], ["Farah Khan", "SL", false], ["Tushar Ghosh", "SL", true], ["Varsha Naik", "SO", false], ["Yogesh Shinde", "SO", true], ["Bhavna Desai", "MO", false]].map(([name, d, ic]) => mk({ name, dept: d, designation: ic ? "Manager" : "Deputy Manager", inCharge: ic }).id);
-  s.shiftTypes = [["M", "Morning", "06:00", "14:00"], ["E", "Evening", "14:00", "22:00"], ["N", "Night", "22:00", "06:00"]].map(([code, name, startTime, endTime], i) => ({ id: "s_" + code, code, name, startTime, endTime, requiredWorking: 3, requiredInCharge: 1, sortOrder: i }));
+  s.shiftTypes = [["M", "Morning", "08:30", "14:30"], ["E", "Evening", "14:30", "20:30"], ["N", "Night", "20:30", "08:30"]].map(([code, name, startTime, endTime], i) => ({ id: "s_" + code, code, name, startTime, endTime, requiredWorking: 3, requiredInCharge: 1, sortOrder: i }));
   const epoch = Date.parse("2026-01-05T00:00:00Z");
   for (let d = T.add(today, -60); d <= T.add(today, 45); d = T.add(d, 1)) {
     const di = Math.round((Date.parse(d + "T00:00:00Z") - epoch) / DAY);
