@@ -76,11 +76,7 @@
 @layer components {
   .card { @apply overflow-x-auto rounded-xl border border-border bg-card p-4 shadow-xs; }
   /* First-child titles render as the slate header strip used on FTC portal panels. */
-  .card-title {
-    @apply mb-4 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-slate-700;
-    margin-top: -1rem; margin-left: -1rem; margin-right: -1rem; width: calc(100% + 2rem);
-  }
-  .card-title:not(:first-child) { @apply mt-2 rounded-md; margin-left: 0; margin-right: 0; width: 100%; }
+  .card-title { @apply border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-slate-700; }
 
   .btn { @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs transition-colors hover:bg-blue-700 disabled:pointer-events-none disabled:opacity-60; }
   .btn-secondary { @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3.5 text-sm font-medium whitespace-nowrap text-secondary-foreground shadow-xs transition-colors hover:bg-accent; }
@@ -101,6 +97,11 @@
   .muted { @apply text-sm text-muted-foreground; }
   .link { @apply font-medium text-primary hover:underline; }
 }
+
+/* Card header strip. Unlayered on purpose: it must beat space-y-* / gap utilities on the card,
+   which would otherwise reset the negative margins and leave a white band above the strip. */
+.card > .card-title:first-child { margin: -1rem -1rem 1rem; width: calc(100% + 2rem); }
+.card > .card-title:not(:first-child) { margin: 0.5rem 0 0.75rem; width: 100%; border-radius: var(--radius-md); }
 
 /* ── Demo1 layout: fixed collapsible sidebar + fixed header (as in the FTC portal) ── */
 @layer components {

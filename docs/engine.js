@@ -3,7 +3,7 @@
  * The production application is the Next.js app in this repository. */
 "use strict";
 
-const STORE_KEY = "srm-demo-v3"; // bump when demo seed data changes
+const STORE_KEY = "srm-demo-v4"; // bump when demo seed data changes
 const DAY = 86400000;
 const IST = 330 * 60000;
 
@@ -79,13 +79,13 @@ function seed() {
   const teams = teamNames.map(([ic, ...w], t) => ({ ic: mk({ name: ic, dept: teamDept[t], designation: "Senior Manager (Shift In-charge)", roles: ["SHIFT_INCHARGE", "EMPLOYEE"], inCharge: true, weeklyOff: null }).id, w: w.map((x) => mk({ name: x, dept: teamDept[t], designation: "Engineer (Shift)", weeklyOff: null }).id) }));
   const pool = [["Ganesh Kale", "MO", true], ["Shalini Pillai", "MO", false], ["Harish Bhat", "SCADA", false], ["Lata Mane", "SCADA", true], ["Omkar Sawant", "IT", false], ["Farah Khan", "SL", false], ["Tushar Ghosh", "SL", true], ["Varsha Naik", "SO", false], ["Yogesh Shinde", "SO", true], ["Bhavna Desai", "MO", false], ["Ashok Yadav", "SCADA", true], ["Swati Joshi", "SCADA", false], ["Nikhil Chavan", "SCADA", false], ["Ritu Saxena", "SCADA", false]].map(([name, d, ic]) => mk({ name, dept: d, designation: ic ? "Manager" : "Deputy Manager", inCharge: ic }).id);
   s.shiftTypes = [["M", "Morning", "08:30", "14:30"], ["E", "Evening", "14:30", "20:30"], ["N", "Night", "20:30", "08:30"]].map(([code, name, startTime, endTime], i) => ({ id: "s_" + code, code, name, startTime, endTime, requiredWorking: 3, requiredInCharge: 1, sortOrder: i }));
-  s.rotation = { pattern: ["M", "M", "E", "E", "N", "N", "OFF", "OFF"], anchor: "2026-01-05", teams: teams.map((t, i) => ({ name: "Team " + "ABCD"[i], offsetDays: i * 2, ...t })) };
+  s.rotation = { pattern: ["M", "M", "E", "E", "N", "N", "OFF", "OFF"], anchor: "2026-01-05", teams: teams.map((t, i) => ({ id: "team" + i, name: "Team " + "ABCD"[i], offsetDays: i * 2, members: [{ employeeId: t.ic, category: "IN_CHARGE" }, ...t.w.map((employeeId) => ({ employeeId, category: "WORKING" }))] })) };
   for (let d = T.add(today, -60); d <= T.add(today, 45); d = T.add(d, 1)) {
     for (const tm of s.rotation.teams) {
       const code = rotationCode(s.rotation.pattern, s.rotation.anchor, tm.offsetDays, d); if (code === "OFF") continue;
       const st = s.shiftTypes.find((x) => x.code === code); const iv = T.interval(d, st);
       const add = (employeeId, category) => s.assignments.push({ id: uid("a"), date: d, shiftTypeId: st.id, employeeId, category, status: "ACTIVE", s: iv.s, e: iv.e, isReplacement: false, originalEmployeeId: null, overrideReason: null });
-      add(tm.ic, "IN_CHARGE"); tm.w.forEach((w) => add(w, "WORKING"));
+      tm.members.forEach((m) => add(m.employeeId, m.category));
     }
   }
   let off = 3;
@@ -116,6 +116,106 @@ function seed() {
 function rotationCode(pattern, anchor, offsetDays, date) {
   const n = pattern.length; const di = Math.round((Date.parse(date + "T00:00:00Z") - Date.parse(anchor + "T00:00:00Z")) / DAY);
   return pattern[(((di - offsetDays) % n) + n) % n];
+}
+
+// ---------- rotation admin (mirrors src/lib/rotation.ts) ----------
+const OFF = "OFF";
+function checkCoverage(pattern, teams, codes) {
+  const problems = [];
+  for (let i = 0; i < pattern.length; i++) {
+    const d = T.add("2000-01-01", i); const on = {};
+    for (const t of teams) { const c = rotationCode(pattern, "2000-01-01", t.offsetDays, d); if (c !== OFF) (on[c] = on[c] || []).push(t.name); }
+    for (const code of codes) {
+      const ts = on[code] || [];
+      if (!ts.length) problems.push(`Cycle day ${i + 1}: no team on ${code}`);
+      if (ts.length > 1) problems.push(`Cycle day ${i + 1}: ${ts.join(" & ")} both on ${code}`);
+    }
+  }
+  return [...new Set(problems)];
+}
+const suggestedOffsets = (len, count) => Array.from({ length: count }, (_, i) => Math.round((i * len) / count));
+
+function saveRotation(text, anchor, actor) {
+  const pattern = String(text).toUpperCase().split(/[\s,]+/).filter(Boolean);
+  if (pattern.length < 2 || pattern.length > 42) throw new UserError("The pattern needs 2–42 entries.");
+  const codes = S.shiftTypes.map((t) => t.code);
+  const bad = pattern.filter((c) => c !== OFF && !codes.includes(c));
+  if (bad.length) throw new UserError(`Unknown shift code(s): ${[...new Set(bad)].join(", ")}. Use ${codes.join(", ")} or OFF.`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(anchor)) throw new UserError("Choose a cycle start date.");
+  const before = `${S.rotation.pattern.join(" ")} from ${S.rotation.anchor}`;
+  S.rotation.pattern = pattern; S.rotation.anchor = anchor;
+  audit({ entity: "Rotation", entityId: "global", action: "UPDATED", actor, remarks: `${before} → ${pattern.join(" ")} from ${anchor}` });
+  const problems = checkCoverage(pattern, S.rotation.teams, codes);
+  return problems.length ? `Rotation saved — but the coverage check found ${problems.length} problem(s); adjust team offsets.` : "Rotation saved.";
+}
+
+function saveTeam({ id, name, offsetDays }, actor) {
+  name = String(name || "").trim(); const off = Number(offsetDays);
+  if (!name) throw new UserError("Team name is required.");
+  if (!Number.isInteger(off) || off < 0 || off > 41) throw new UserError("Offset must be a whole number of days (0–41).");
+  if (S.rotation.teams.some((t) => t.name.toLowerCase() === name.toLowerCase() && t.id !== id)) throw new UserError(`A team called ${name} already exists.`);
+  if (id) {
+    const t = S.rotation.teams.find((x) => x.id === id); if (!t) throw new UserError("Team not found.");
+    audit({ entity: "ShiftTeam", entityId: id, action: "UPDATED", actor, remarks: `${t.name} (offset ${t.offsetDays}) → ${name} (offset ${off})` });
+    Object.assign(t, { name, offsetDays: off });
+    return `${name} saved.`;
+  }
+  const t = { id: uid("team"), name, offsetDays: off, members: [] };
+  S.rotation.teams.push(t); S.rotation.teams.sort((a, b) => a.offsetDays - b.offsetDays);
+  audit({ entity: "ShiftTeam", entityId: t.id, action: "CREATED", actor, remarks: `${name}, offset ${off}` });
+  return `${name} created — now add its members.`;
+}
+
+function deleteTeam(id, actor) {
+  const t = S.rotation.teams.find((x) => x.id === id); if (!t) throw new UserError("Team not found.");
+  S.rotation.teams = S.rotation.teams.filter((x) => x.id !== id);
+  audit({ entity: "ShiftTeam", entityId: id, action: "DELETED", actor, remarks: `${t.name} (${t.members.length} member(s)). Already published shifts are kept.` });
+  return `${t.name} deleted. Shifts already published are unchanged.`;
+}
+
+function addTeamMember(teamId, employeeId, category, actor) {
+  const t = S.rotation.teams.find((x) => x.id === teamId); const e = emp(employeeId);
+  if (!t || !e) throw new UserError("Team or employee not found.");
+  const other = S.rotation.teams.find((x) => x.members.some((m) => m.employeeId === employeeId));
+  if (other) throw new UserError(`${e.name} is already in ${other.name}.`);
+  if (category === "IN_CHARGE" && !e.eligibleInCharge) throw new UserError(`${e.name} is not eligible for Shift In-charge duty.`);
+  if (category === "WORKING" && !e.eligibleWorking) throw new UserError(`${e.name} is not eligible for working-level duty.`);
+  t.members.push({ employeeId, category });
+  audit({ entity: "ShiftTeam", entityId: t.id, action: "MEMBER_ADDED", actor, subjectName: e.name, remarks: `${t.name} as ${category === "IN_CHARGE" ? "In-charge" : "Working"}` });
+  return `${e.name} added to ${t.name}.`;
+}
+
+function removeTeamMember(teamId, employeeId, actor) {
+  const t = S.rotation.teams.find((x) => x.id === teamId); if (!t) throw new UserError("Team not found.");
+  t.members = t.members.filter((m) => m.employeeId !== employeeId);
+  audit({ entity: "ShiftTeam", entityId: t.id, action: "MEMBER_REMOVED", actor, subjectName: emp(employeeId).name, remarks: t.name });
+  return `${emp(employeeId).name} removed from ${t.name}. Shifts already published are unchanged.`;
+}
+
+/** Publishes the roster for [from, to] from the rotation. Idempotent; conflicting slots are skipped and reported. */
+function generateRoster(from, to, actor) {
+  if (!from || !to || to < from) throw new UserError("Choose a valid period (To must be on or after From).");
+  if ((Date.parse(to) - Date.parse(from)) / DAY > 400) throw new UserError("Generate at most ~13 months at a time.");
+  if (!S.rotation.teams.length) throw new UserError("No shift teams defined.");
+  let created = 0; const skipped = []; const touched = new Set();
+  for (let d = from; d <= to; d = T.add(d, 1)) {
+    for (const tm of S.rotation.teams) {
+      const code = rotationCode(S.rotation.pattern, S.rotation.anchor, tm.offsetDays, d); if (code === OFF) continue;
+      const st = S.shiftTypes.find((x) => x.code === code); const iv = T.interval(d, st);
+      for (const m of tm.members) {
+        const e = emp(m.employeeId); if (!e || !e.active) continue;
+        if (S.assignments.some((a) => a.employeeId === m.employeeId && a.date === d && a.shiftTypeId === st.id && (a.status === "ACTIVE" || a.status === "REPLACED"))) continue;
+        const problems = conflictsFor(m.employeeId, { date: d, s: iv.s, e: iv.e });
+        if (problems.length) { skipped.push(`${T.fmtDate(d)} ${code} ${e.name}: ${problems[0]}`); continue; }
+        S.assignments.push({ id: uid("a"), date: d, shiftTypeId: st.id, employeeId: m.employeeId, category: m.category, status: "ACTIVE", s: iv.s, e: iv.e, isReplacement: false, originalEmployeeId: null, overrideReason: null });
+        touched.add(m.employeeId); created++;
+      }
+    }
+  }
+  audit({ entity: "Roster", entityId: `${from}..${to}`, action: "GENERATED_FROM_ROTATION", actor, remarks: `Pattern ${S.rotation.pattern.join(" ")}; ${created} created, ${skipped.length} skipped.` });
+  if (touched.size) notify([...touched], { kind: "ROSTER_CHANGED", title: "Shift roster published", body: `Your shifts from ${T.fmtDate(from)} to ${T.fmtDate(to)} have been published.`, link: "#/roster?view=month" });
+  S.lastGeneration = { from, to, created, skipped: skipped.slice(0, 200), at: Date.now() };
+  return `Roster generated for ${T.fmtDate(from)} – ${T.fmtDate(to)}: ${created} shift(s) created${skipped.length ? `, ${skipped.length} skipped (see list below)` : ""}.`;
 }
 
 // ---------- approver ----------

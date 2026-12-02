@@ -51,7 +51,7 @@ These are places where the spec was ambiguous, or would cause problems if taken 
 
 ## Live demo (GitHub Pages)
 
-**https://prasadbabunaik.github.io/Shift-Roster-Management/** is a browser-only demo in `docs/`. It runs the same replacement engine and rules, ported to JavaScript, against demo data stored in each visitor's `localStorage`. You switch between users from the top bar instead of logging in. It has no server, no real email, and no shared data between users. **Do not deploy `docs/` as the product**: the production application is the Next.js + PostgreSQL app below. The demo uses the same theme as the app: `node docs/build/build-css.mjs` regenerates its CSS from `src/app/globals.css` and rebuilds the single-file copy — run it after changing either.
+**https://prasadbabunaik.github.io/Shift-Roster-Management/** is a browser-only demo in `docs/`. It runs the same replacement engine and rules, ported to JavaScript (including the admin **Shift teams & rotation** page: edit the cycle and teams, check coverage, generate/publish a roster), against demo data stored in each visitor's `localStorage`. You switch between users from the top bar instead of logging in. It has no server, no real email, and no shared data between users. **Do not deploy `docs/` as the product**: the production application is the Next.js + PostgreSQL app below. The demo uses the same theme as the app: `node docs/build/build-css.mjs` regenerates its CSS from `src/app/globals.css` and rebuilds the single-file copy — run it after changing either.
 
 ## Running locally
 

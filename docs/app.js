@@ -8,7 +8,7 @@ const icon = (k, cls = "size-4") => `<svg class="${cls} shrink-0" xmlns="http://
 const LOGO_FULL = "logo-full.png", LOGO_ICON = "logo-icon.png";
 
 // English / Hindi labels for the navigation and chrome (as in the production app).
-const HI = { Main: "मुख्य", "Roster & Leave": "रोस्टर एवं अवकाश", Approvals: "अनुमोदन", Administration: "प्रशासन", Dashboard: "डैशबोर्ड", "Shift roster": "शिफ्ट रोस्टर", "My leave": "मेरा अवकाश", "My availability": "मेरी उपलब्धता", Replacements: "प्रतिस्थापन", Reports: "रिपोर्ट", Notifications: "सूचनाएँ", "Employees & eligibility": "कर्मचारी एवं पात्रता", "Rules & settings": "नियम एवं सेटिंग्स", "Audit trail": "लेखा परीक्षा लॉग", "Regional Shift Roster": "क्षेत्रीय शिफ्ट रोस्टर", "Sign out": "साइन आउट", "Acting as": "इस रूप में", "Mark all read": "सभी पढ़े गए", "View all": "सभी देखें", "No notifications.": "कोई सूचना नहीं।", "Reset demo data": "डेमो डेटा रीसेट करें", Language: "भाषा" };
+const HI = { Main: "मुख्य", "Roster & Leave": "रोस्टर एवं अवकाश", Approvals: "अनुमोदन", Administration: "प्रशासन", Dashboard: "डैशबोर्ड", "Shift roster": "शिफ्ट रोस्टर", "My leave": "मेरा अवकाश", "My availability": "मेरी उपलब्धता", Replacements: "प्रतिस्थापन", Reports: "रिपोर्ट", Notifications: "सूचनाएँ", "Employees & eligibility": "कर्मचारी एवं पात्रता", "Rules & settings": "नियम एवं सेटिंग्स", "Shift teams & rotation": "शिफ्ट टीम एवं रोटेशन", "Audit trail": "लेखा परीक्षा लॉग", "Regional Shift Roster": "क्षेत्रीय शिफ्ट रोस्टर", "Sign out": "साइन आउट", "Acting as": "इस रूप में", "Mark all read": "सभी पढ़े गए", "View all": "सभी देखें", "No notifications.": "कोई सूचना नहीं।", "Reset demo data": "डेमो डेटा रीसेट करें", Language: "भाषा" };
 const ui = { lang: localStorage.getItem("srm_lang") === "hi" ? "hi" : "en", collapsed: localStorage.getItem("srm_sidebar_collapse") !== "0", drawer: false, bell: false, userMenu: false };
 const t = (k) => (ui.lang === "hi" ? HI[k] || k : k);
 
@@ -17,7 +17,7 @@ const TONES = { green: "bg-emerald-50 text-emerald-700 border-emerald-200", red:
 const badge = (s, tone) => `<span class="inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-semibold ${TONES[tone || TONE[s] || "slate"]}">${esc(String(s).replace(/_/g, " "))}</span>`;
 const catLabel = (c) => (c === "IN_CHARGE" ? "Shift In-charge" : "Working level");
 const empty = (txt) => `<p class="py-10 text-center text-sm text-muted-foreground">${esc(txt)}</p>`;
-const PAGE_ICON = [["/admin/employees", "employees", "bg-violet-50 text-violet-600"], ["/admin/settings", "settings", "bg-slate-100 text-slate-600"], ["/admin/audit", "audit", "bg-slate-100 text-slate-600"], ["/roster", "roster", "bg-blue-50 text-blue-600"], ["/leave", "leave", "bg-emerald-50 text-emerald-600"], ["/availability", "availability", "bg-amber-50 text-amber-600"], ["/replacement", "replacements", "bg-orange-50 text-orange-600"], ["/approvals", "approvals", "bg-violet-50 text-violet-600"], ["/reports", "reports", "bg-emerald-50 text-emerald-600"], ["/notifications", "notifications", "bg-blue-50 text-blue-600"], ["/", "dashboard", "bg-blue-50 text-blue-600"]];
+const PAGE_ICON = [["/admin/employees", "employees", "bg-violet-50 text-violet-600"], ["/admin/rotation", "rotate", "bg-cyan-50 text-cyan-600"], ["/admin/settings", "settings", "bg-slate-100 text-slate-600"], ["/admin/audit", "audit", "bg-slate-100 text-slate-600"], ["/roster", "roster", "bg-blue-50 text-blue-600"], ["/leave", "leave", "bg-emerald-50 text-emerald-600"], ["/availability", "availability", "bg-amber-50 text-amber-600"], ["/replacement", "replacements", "bg-orange-50 text-orange-600"], ["/approvals", "approvals", "bg-violet-50 text-violet-600"], ["/reports", "reports", "bg-emerald-50 text-emerald-600"], ["/notifications", "notifications", "bg-blue-50 text-blue-600"], ["/", "dashboard", "bg-blue-50 text-blue-600"]];
 const header = (title, sub = "", actions = "") => {
   const { path } = route();
   const [, ic, tone] = PAGE_ICON.find(([p]) => (p === "/" ? path === "/" : path.startsWith(p))) || PAGE_ICON[PAGE_ICON.length - 1];
@@ -55,6 +55,7 @@ function render() {
     else if (path === "/reports" && hasRole(u, "HOD", "SHIFT_INCHARGE")) body = reportsView(q);
     else if (path === "/admin/employees" && hasRole(u, "ADMIN")) body = employeesView();
     else if (path === "/admin/settings" && hasRole(u, "ADMIN")) body = settingsView();
+    else if (path === "/admin/rotation" && hasRole(u, "ADMIN")) body = rotationView();
     else if (path === "/admin/audit" && hasRole(u, "ADMIN")) body = auditView(q);
     else body = header("Not found or not authorised") + `<a class="link" href="#/">Back to dashboard</a>`;
   } catch (e) { console.error(e); body = `<div class="card text-red-700">Error: ${esc(e.message)}</div>`; }
@@ -93,7 +94,7 @@ function navSections(u) {
   if (hasRole(u, "HOD") || pend > 0) appr.push(["#/approvals", "Approvals", "approvals", pend]);
   if (hasRole(u, "HOD", "SHIFT_INCHARGE")) appr.push(["#/reports", "Reports", "reports"]);
   if (appr.length) secs.push(["Approvals", appr]);
-  if (u.roles.includes("ADMIN")) secs.push(["Administration", [["#/admin/employees", "Employees & eligibility", "employees"], ["#/admin/settings", "Rules & settings", "settings"], ["#/admin/audit", "Audit trail", "audit"]]]);
+  if (u.roles.includes("ADMIN")) secs.push(["Administration", [["#/admin/employees", "Employees & eligibility", "employees"], ["#/admin/rotation", "Shift teams & rotation", "rotate"], ["#/admin/settings", "Rules & settings", "settings"], ["#/admin/audit", "Audit trail", "audit"]]]);
   return secs;
 }
 
@@ -257,7 +258,7 @@ function rosterView(u, q) {
      <div class="flex gap-1"><a class="btn-secondary" href="${qs({ date: prev })}" aria-label="Previous">‹</a><a class="btn-secondary" href="${qs({ date: T.todayStr() })}">Today</a><a class="btn-secondary" href="${qs({ date: next })}" aria-label="Next">›</a></div>
      <select class="input w-56" data-act="nav" data-base="${esc(qs({ dept: "" }))}" data-param="dept"><option value="">All departments</option>${S.depts.map((d) => opt(d.id, d.name, q.dept === d.id)).join("")}</select>
      <a class="btn-secondary" href="${qs({ mine: q.mine ? "" : "1" })}">${q.mine ? "Show everyone" : "Only my shifts"}</a></div>
-     <div class="mb-3 flex flex-wrap gap-3 text-xs text-slate-600">${S.shiftTypes.map((s) => `<span class="rounded px-1.5 py-0.5 ${color(s.id)}">${s.code} = ${esc(s.name)} ${s.startTime}–${s.endTime}</span>`).join("")}<span>Rotation: ${S.rotation ? S.rotation.pattern.join(" ") : ""} (4 teams, 2 days apart)</span><span><b>Bold</b> = Shift In-charge</span><span class="rounded bg-purple-100 px-1.5 text-purple-800">◆ replacement duty</span><span class="line-through">struck</span> = original (replaced)</div>`;
+     <div class="mb-3 flex flex-wrap gap-3 text-xs text-slate-600">${S.shiftTypes.map((s) => `<span class="rounded px-1.5 py-0.5 ${color(s.id)}">${s.code} = ${esc(s.name)} ${s.startTime}–${s.endTime}</span>`).join("")}<span>Rotation: ${S.rotation.pattern.join(" ")} (${S.rotation.teams.length} teams)${hasRole(u, "ADMIN") ? ` · <a class="link" href="#/admin/rotation">Generate / edit rotation</a>` : ""}</span><span><b>Bold</b> = Shift In-charge</span><span class="rounded bg-purple-100 px-1.5 text-purple-800">◆ replacement duty</span><span class="line-through">struck</span> = original (replaced)</div>`;
   if (view === "day") {
     const canEdit = hasRole(u, "SHIFT_INCHARGE");
     html += S.shiftTypes.map((st) => {
@@ -379,6 +380,60 @@ function employeesView() {
     `<div class="card overflow-x-auto"><table class="tbl"><thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Designation</th><th>Roles</th><th>Cat I (working)</th><th>Cat II (in-charge)</th><th>Weekly off</th><th>Active</th></tr></thead><tbody>${S.employees.map((e) => `<tr><td>${e.empCode}</td><td>${esc(e.name)}</td><td>${dept(e.departmentId).code}</td><td>${esc(e.designation)}</td><td class="text-xs">${e.roles.filter((r) => r !== "EMPLOYEE").join(", ")}</td><td><input type="checkbox" data-act="toggle" data-id="${e.id}" data-field="eligibleWorking" ${e.eligibleWorking ? "checked" : ""}></td><td><input type="checkbox" data-act="toggle" data-id="${e.id}" data-field="eligibleInCharge" ${e.eligibleInCharge ? "checked" : ""}></td><td><select class="input" data-act="weeklyOff" data-id="${e.id}"><option value="">Rotational</option>${T.WEEKDAYS.map((w, i) => opt(i, w, e.weeklyOff === i)).join("")}</select></td><td><input type="checkbox" data-act="toggle" data-id="${e.id}" data-field="active" ${e.active ? "checked" : ""}></td></tr>`).join("")}</tbody></table></div>`;
 }
 
+// ---------- shift teams & rotation (admin) ----------
+function rotationView() {
+  const R = S.rotation; const pat = R.pattern; const codes = S.shiftTypes.map((t) => t.code);
+  const RC = ["bg-amber-100 text-amber-900", "bg-sky-100 text-sky-900", "bg-indigo-200 text-indigo-900", "bg-emerald-100 text-emerald-900"];
+  const col = (c) => (c === OFF ? "text-slate-400" : RC[Math.max(0, codes.indexOf(c)) % RC.length]);
+  const problems = checkCoverage(pat, R.teams, codes);
+  const today = T.todayStr();
+  const days = Array.from({ length: pat.length * 2 }, (_, i) => T.add(today, i));
+  const working = pat.filter((c) => c !== OFF).length;
+  const needed = working ? Math.round((codes.length * pat.length) / working) : 0;
+  const inTeam = new Set(R.teams.flatMap((t) => t.members.map((m) => m.employeeId)));
+  const free = S.employees.filter((e) => e.active && !inTeam.has(e.id) && (e.eligibleWorking || e.eligibleInCharge)).sort((a, b) => a.name.localeCompare(b.name));
+  const sugg = suggestedOffsets(pat.length, R.teams.length + 1).at(-1);
+  const wd = (d) => ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][T.dow(d)];
+  const last = S.lastGeneration;
+  const teamCard = (t) => {
+    const ic = t.members.filter((m) => m.category === "IN_CHARGE").length; const w = t.members.length - ic;
+    const short = S.shiftTypes.some((st) => ic < st.requiredInCharge || w < st.requiredWorking);
+    const members = [...t.members].sort((a, b) => (a.category === b.category ? 0 : a.category === "IN_CHARGE" ? -1 : 1));
+    return `<div class="card">
+      <form data-form="saveTeam" class="mb-3 flex flex-wrap items-end gap-2"><input type="hidden" name="id" value="${t.id}"><div class="flex-1"><label class="label">Team name</label><input class="input" name="name" value="${esc(t.name)}" required></div><div><label class="label">Offset (days)</label><input class="input sm:w-24" type="number" min="0" max="41" name="offsetDays" value="${t.offsetDays}"></div><button class="btn-secondary">Save</button></form>
+      ${members.length ? `<table class="tbl"><tbody>${members.map((m) => { const e = emp(m.employeeId); return `<tr><td class="${m.category === "IN_CHARGE" ? "font-semibold" : ""}">${esc(e.name)} <span class="text-xs text-slate-400">${dept(e.departmentId).code}</span></td><td>${m.category === "IN_CHARGE" ? badge("In-charge", "blue") : "Working"}</td><td class="text-right"><button class="btn-secondary btn-sm" data-act="removeMember" data-team="${t.id}" data-id="${e.id}">Remove</button></td></tr>`; }).join("")}</tbody></table>` : empty("No members.")}
+      <div class="mt-1 text-xs ${short ? "text-red-600" : "text-slate-500"}">${ic} in-charge, ${w} working — ${short ? "below the staffing requirement" : "meets requirements"}</div>
+      ${free.length ? `<form data-form="addMember" class="mt-3 flex flex-wrap items-end gap-2 border-t border-border pt-3"><input type="hidden" name="teamId" value="${t.id}"><select name="employeeId" class="input min-w-0 flex-1">${free.map((e) => opt(e.id, `${e.name} (${dept(e.departmentId).code})`)).join("")}</select><select name="category" class="input sm:w-40"><option value="WORKING">Working level</option><option value="IN_CHARGE">Shift In-charge</option></select><button class="btn">Add</button></form>` : ""}
+      <div class="mt-2 text-right"><button class="text-xs text-red-600 hover:underline" data-act="deleteTeam" data-id="${t.id}">Delete team</button></div>
+    </div>`;
+  };
+  return header("Shift teams & rotation", "Every team follows the same cycle, shifted by its offset. Generate the roster for a period to publish it.") + `
+  <div class="grid gap-4 lg:grid-cols-2">
+    <form data-form="saveRotation" class="card space-y-3"><div class="card-title">Rotation cycle</div>
+      <div><label class="label">Pattern (shift codes ${codes.join(", ")} or OFF, in order)</label><input class="input font-mono" name="pattern" value="${esc(pat.join(" "))}" required></div>
+      <div><label class="label">Cycle start (a team with offset 0 is on day 1 of the pattern)</label><input class="input sm:w-52" type="date" name="anchor" value="${R.anchor}" required></div>
+      <p class="muted">${pat.length}-day cycle, ${working} working days. Covering ${codes.length} shifts every day needs <b>${needed} teams</b>.</p>
+      <button class="btn">Save rotation</button></form>
+    <div class="card"><div class="card-title">Coverage check</div>
+      ${problems.length ? `<ul class="list-disc space-y-1 pl-5 text-sm text-red-700">${problems.slice(0, 12).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${R.teams.length ? `<p class="muted mt-2">Tip: with ${R.teams.length} team(s) on a ${pat.length}-day cycle, use offsets ${suggestedOffsets(pat.length, R.teams.length).join(", ")}.</p>` : ""}` : `<p class="text-sm text-green-700">✓ Every shift is covered by exactly one team on every day of the cycle.</p>`}
+    </div>
+  </div>
+  <div class="card mt-4"><div class="card-title">Next ${days.length} days</div>
+    ${R.teams.length ? `<table class="min-w-full border-collapse text-xs"><thead><tr><th class="sticky left-0 bg-white px-2 py-1 text-left">Team</th>${days.map((d) => `<th class="px-1 py-1 text-center font-medium text-slate-500">${wd(d)}<br>${Number(d.slice(8))}</th>`).join("")}</tr></thead><tbody>${R.teams.map((t) => `<tr><td class="sticky left-0 whitespace-nowrap bg-white px-2 py-1 font-medium">${esc(t.name)}</td>${days.map((d) => { const c = rotationCode(pat, R.anchor, t.offsetDays, d); return `<td class="px-0.5 py-0.5 text-center"><div class="rounded px-1 ${col(c)}">${c === OFF ? "–" : c}</div></td>`; }).join("")}</tr>`).join("")}</tbody></table>` : empty("No teams yet.")}
+  </div>
+  <div class="mt-4 grid gap-4 lg:grid-cols-2">
+    ${R.teams.map(teamCard).join("")}
+    <form data-form="saveTeam" class="card flex flex-wrap items-end gap-2"><div class="card-title">Add team</div><div class="flex-1"><label class="label">Team name</label><input class="input" name="name" placeholder="Team ${String.fromCharCode(65 + R.teams.length)}" required></div><div><label class="label">Offset (days)</label><input class="input sm:w-24" type="number" min="0" max="41" name="offsetDays" value="${sugg}"></div><button class="btn">Add team</button></form>
+  </div>
+  <form data-form="generateRoster" class="card mt-4 flex flex-wrap items-end gap-2"><div class="card-title">Generate / publish roster</div>
+    <div><label class="label">From</label><input class="input" type="date" name="from" value="${today}" required></div>
+    <div><label class="label">To</label><input class="input" type="date" name="to" value="${T.add(today, 59)}" required></div>
+    <button class="btn">Generate roster</button>
+    <p class="muted w-full">Safe to re-run: days already rostered are left as they are. Slots blocked by approved leave, unavailability or the rest period are skipped and appear as shortages on the roster. Team members are notified.</p>
+    ${last ? `<div class="w-full rounded-lg border border-border bg-muted/30 p-3 text-sm"><b>Last run</b> (${T.fmtDT(last.at)}): ${T.fmtDate(last.from)} – ${T.fmtDate(last.to)}, ${last.created} created, ${last.skipped.length} skipped. <a class="link" href="#/roster?view=month&date=${last.from}">View roster →</a>${last.skipped.length ? `<ul class="mt-2 max-h-48 list-disc overflow-auto pl-5 text-xs text-amber-800">${last.skipped.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>` : ""}
+  </form>`;
+}
+
 function settingsView() {
   const s = S.settings;
   return `<div class="max-w-3xl">` + header("Rules & settings", "Changes are recorded in the audit trail and apply to subsequent replacement searches.") +
@@ -424,6 +479,10 @@ document.addEventListener("submit", (ev) => {
     applyLeave: () => run(() => applyLeave({ actor: u, leaveType: d.leaveType, from: d.from, to: d.to, reason: d.reason })),
     addUnavail: () => run(() => { const s = T.local(d.start), e = T.local(d.end); if (e <= s) throw new UserError("End must be after start."); S.unavail.push({ id: uid("u"), employeeId: u.id, type: d.type, s, e, note: d.note }); audit({ entity: "Unavailability", entityId: u.id, action: "CREATED", actor: u, remarks: `${d.type} ${d.start} → ${d.end}` }); const n = S.assignments.filter((a) => a.employeeId === u.id && a.status === "ACTIVE" && T.overlaps(a.s, a.e, s, e)).length; return n ? `Saved. This overlaps ${n} rostered shift(s) — raise a replacement request for them.` : "Unavailability saved."; }),
     addAssignment: () => run(() => addAssignment({ ...d, overrideReason: d.overrideReason || "", actor: u })),
+    saveRotation: () => run(() => saveRotation(d.pattern, d.anchor, u)),
+    saveTeam: () => run(() => saveTeam(d, u)),
+    addMember: () => run(() => addTeamMember(d.teamId, d.employeeId, d.category, u)),
+    generateRoster: () => run(() => generateRoster(d.from, d.to, u)),
     cancelAssignment: () => run(() => cancelAssignment(d.id, d.reason, u)),
     settings: () => run(() => {
       const rules = [d.rule0, d.rule1, d.rule2].filter(Boolean); if (new Set(rules).size !== rules.length) throw new UserError("Each priority rule may only appear once.");
@@ -453,6 +512,8 @@ document.addEventListener("click", (ev) => {
   else if (act === "cancelLeave") run(() => cancelLeave(el.dataset.id, u));
   else if (act === "delUnavail") run(() => { S.unavail = S.unavail.filter((x) => x.id !== el.dataset.id); return "Removed."; });
   else if (act === "readAll") run(() => { S.notifications.forEach((n) => { if (n.userId === u.id) n.read = true; }); return "All notifications marked as read."; });
+  else if (act === "removeMember") run(() => removeTeamMember(el.dataset.team, el.dataset.id, u));
+  else if (act === "deleteTeam") { if (confirm("Delete this team? Shifts already published are kept.")) run(() => deleteTeam(el.dataset.id, u)); }
   else if (act === "simulate") run(() => simulateTimeouts(13));
   else if (act === "csv") { const k = el.dataset.report; downloadCsv(k, k === "roster" ? rosterReport(el.dataset.from, el.dataset.to) : REPORTS[k][1]()); }
 });
