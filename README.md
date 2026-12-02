@@ -1,0 +1,79 @@
+# Regional Shift Roster — Leave & Shift Replacement Management (WRLDC)
+
+A web application for employee leave, shift rostering and **automated, fair shift replacement** with an HoD approval workflow.
+
+**Stack:** Next.js 15 (App Router, TypeScript, server actions) · PostgreSQL · Prisma · Tailwind CSS · ExcelJS / PDFKit exports.
+
+## What it does
+
+| Area | Implemented |
+|---|---|
+| Roles | Employee, HoD, Shift In-charge, Administrator (role-based access; an employee can hold several roles) |
+| Leave | Apply → auto-routed to the HoD (or active delegate) → approve/reject with mandatory rejection remarks → notifications → history. **Approving leave automatically raises replacement requests for every rostered shift in the leave period** and withdraws the employee from any pending replacement proposals. |
+| Availability | Employees record meetings, training, official assignments, personal commitments, comp-offs and ad-hoc weekly offs (IST date-time ranges). |
+| Replacement engine | Category I (working level) / Category II (shift in-charge) eligibility set per employee, independent of department. Mandatory checks: eligibility, approved leave, recorded unavailability, existing shifts, **minimum rest period**, fixed weekly off, holidays (optional), and already being proposed for an overlapping shift. Candidates are ranked by configurable priority rules and the top one is proposed to the approving HoD. **On rejection the next candidate is proposed automatically**, and rejected employees are excluded for that shift until the list runs out. Availability is checked again at approval time. |
+| Transparency | Each request shows the full ranked list used at every iteration, the duty counts, the eligible-but-unavailable employees **with reasons**, and its own audit trail. |
+| Roster | Day / week / month / year views. Filter by department, employee and category. In-charges shown in bold, replacement duties marked, original (replaced) assignments struck through. Coverage row and shortage detection per shift against the staffing requirements in the shift master. Overlapping assignments are always blocked. A rest-period or eligibility conflict needs a **mandatory override justification**. Admins can manually reassign a shift with a justification, and copy a week's roster. |
+| Notifications | In-app for every event in the spec. Email via Microsoft Graph and Teams via webhook when configured (`.env`). |
+| Scheduled jobs | Approval reminder → escalation (to delegate, then admin) on timeout. Requests still pending when the shift starts become *unfilled*. Upcoming-shift reminders. |
+| Dashboard | Total / available / on leave / pending approvals / replacements approved / unfilled shifts, department-wise duty distribution, shortages for the next 7 days, replacements in progress, my upcoming shifts. |
+| Reports (Excel + PDF) | Duty ledger (the fairness table), replacement history, department-wise distribution, leave history, approval turnaround, rejection history, shift coverage, roster. |
+| Admin config (no code changes) | Reference start date, priority rules (order), rest period, reminder/escalation hours, approver mode, weekly-off and holiday handling, department & HoD mapping, employee & eligibility master, shift master, holiday calendar, HoD delegation. |
+| Audit | Every transaction records the actor, employee, timestamp, previous → revised status and remarks: leave, replacement iterations, approvals and rejections, overrides, master and settings changes (before/after), logins and report exports. |
+
+## Priority algorithm
+
+Default rules: **fewest replacement duties since the reference date → earliest last duty → employee code** (the code makes ties deterministic). The spec's four priority rows collapse into exactly this ordering: "no duty yet" is a count of 0, and "recently performed" is simply the end of the list. The unit tests reproduce the spec's example (A5 B2 C0 D3 E1 → **C, E, B, D, A**). Admins can reorder the rules or add *same department first*.
+
+## Decisions that need your confirmation
+
+These are places where the spec was ambiguous, or would cause problems if taken literally. Each one is a setting, not hard-coded:
+
+1. **"Only completed duties count" makes the fairness rule fail.** Taken literally, the employee with 0 duties is proposed for *every* replacement raised before their first duty is completed. One leave covering three shifts would put all three on the same person. Default: approved-but-upcoming duties **and open proposals** count as load. You can switch back to strict "completed only" in settings. Cancelled and rejected requests never count.
+2. **Which HoD approves a replacement?** The spec says "respective HoD", which could mean either side. Default: the **HoD of the proposed employee**, because they are releasing their staff. Alternative: the HoD of the employee being replaced.
+3. **Weekends and public holidays as unavailability.** A 24×7 control room runs shifts on those days, so blocking everyone on holidays would leave every holiday shift unfilled. Default: a *fixed weekly off* blocks the employee, and holidays do **not** block anyone (toggle available).
+4. **Rest period default is 12h, not 8h.** With 8h and 8-hour shifts, the engine legally scheduled one person for Morning + Night on the same day followed by Evening the next day (24 working hours in 32). Confirm the value against your duty rules.
+5. **The replacement employee is never asked.** The spec only has the HoD approve. The candidate gets a notification but cannot accept or decline. If consent is needed, it adds one step before the HoD.
+6. **Raw duty counts are unfair to new joiners and across tenures.** Someone who joins after the reference date starts at 0 and absorbs the next several duties. Night and weekend replacements also weigh the same as a weekday morning. Possible later rules: count per month of eligibility, or a weighted count.
+7. **Exhausted requests** notify shift in-charges and admins, show as *Unfilled shifts* on the dashboard, and can be re-run or covered by a manual override. There is no automatic "relax the rules" fallback, deliberately.
+
+## Not done yet
+
+- **Microsoft Entra ID SSO is not wired in.** Login currently uses email and password (bcrypt, signed HTTP-only session cookie, 12h). Entra/OIDC needs your tenant's app registration. The session layer (`src/lib/auth.ts`) is the single place to add it.
+- Email and Teams delivery is implemented but untested here (needs tenant credentials).
+- No bulk employee import (CSV/HRMS) or automatic roster *generation*; the roster is entered per assignment or copied week to week.
+- No database migrations folder yet (uses `prisma db push`). Run `prisma migrate dev --name init` before the first production deployment.
+
+## Running locally
+
+```bash
+cp .env.example .env              # set DATABASE_URL, AUTH_SECRET (32+ chars), CRON_SECRET
+npm install
+npx prisma db push                # create tables
+npm run db:seed -- --reset        # demo data: 36 staff, 5 shift teams, 3 shifts, ~105 days of roster
+npm run dev                       # http://localhost:3000
+```
+
+Demo logins (password `Password@123`): `admin@wrldc.example` (admin), `rajesh.kulkarni@wrldc.example` (HoD, System Operation), `prakash.rao@wrldc.example` (shift in-charge), `amit.shah@wrldc.example` (employee).
+
+### Tests
+
+```bash
+npm test                                                     # unit tests (ranking)
+TEST_DATABASE_URL=postgresql://…/roster_test npm test        # + integration tests (wipes that DB)
+```
+
+The integration tests cover: proposing by priority, rejecting then proposing the next candidate, approving and revising the roster, the audit trail, approver authorisation, leave approval raising replacements, simultaneous requests being spread across employees, exhaustion when every alternative is rejected, and blocking overlapping assignments.
+
+## Deployment (Linux + Nginx)
+
+```bash
+npm ci && npx prisma migrate deploy && npm run build
+npm start -- -p 3000                         # run under systemd
+```
+
+- Put Nginx in front as a reverse proxy to `127.0.0.1:3000` with TLS.
+- Scheduled jobs: every 5 minutes, either `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://host/api/jobs/tick` or `npm run jobs:tick` from cron or a systemd timer.
+- Set `APP_URL` for links in emails. Optionally set `NEXT_PUBLIC_ORG_NAME` (defaults to `WRLDC`).
+
+All times are IST (UTC+05:30). Shifts whose end time is before their start time run past midnight.

@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  EMPLOYEE
+  HOD
+  SHIFT_INCHARGE
+  ADMIN
+}
+
+/// Category I = working level, Category II = shift in-charge
+enum ShiftCategory {
+  WORKING
+  IN_CHARGE
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum UnavailabilityType {
+  MEETING
+  TRAINING
+  OFFICIAL_ASSIGNMENT
+  PERSONAL
+  COMP_OFF
+  WEEKLY_OFF
+  OTHER
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  REPLACED
+  CANCELLED
+}
+
+enum ReplacementStatus {
+  PENDING_APPROVAL
+  APPROVED
+  EXHAUSTED
+  CANCELLED
+}
+
+enum AttemptStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+model Department {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  name        String
+  hodId       String?          @unique
+  hod         Employee?        @relation("DepartmentHod", fields: [hodId], references: [id])
+  employees   Employee[]       @relation("DepartmentMembers")
+  delegations HodDelegation[]
+  createdAt   DateTime         @default(now())
+}
+
+model Employee {
+  id                 String          @id @default(cuid())
+  empCode            String          @unique
+  name               String
+  email              String          @unique
+  passwordHash       String?
+  designation        String
+  departmentId       String
+  department         Department      @relation("DepartmentMembers", fields: [departmentId], references: [id])
+  roles              Role[]          @default([EMPLOYEE])
+  /// Eligibility master (configurable irrespective of department)
+  eligibleWorking    Boolean         @default(false)
+  eligibleInCharge   Boolean         @default(false)
+  /// 0 = Sunday ... 6 = Saturday; null = no fixed weekly off (rotational)
+  weeklyOff          Int?
+  active             Boolean         @default(true)
+  createdAt          DateTime        @default(now())
+
+  headOf             Department?     @relation("DepartmentHod")
+  leaves             LeaveRequest[]  @relation("LeaveApplicant")
+  leavesDecided      LeaveRequest[]  @relation("LeaveApprover")
+  unavailability     Unavailability[]
+  assignments        ShiftAssignment[] @relation("AssignedEmployee")
+  originalAssignments ShiftAssignment[] @relation("OriginalEmployee")
+  replacementsRequested ReplacementRequest[] @relation("ReplacementRequester")
+  candidateAttempts  ReplacementAttempt[] @relation("AttemptCandidate")
+  approverAttempts   ReplacementAttempt[] @relation("AttemptApprover")
+  notifications      Notification[]
+  delegationsAsDelegate HodDelegation[]
+}
+
+model HodDelegation {
+  id           String     @id @default(cuid())
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  delegateId   String
+  delegate     Employee   @relation(fields: [delegateId], references: [id])
+  startDate    DateTime   @db.Date
+  endDate      DateTime   @db.Date
+  remarks      String?
+  createdAt    DateTime   @default(now())
+}
+
+model ShiftType {
+  id               String   @id @default(cuid())
+  code             String   @unique
+  name             String
+  /// "HH:MM" local (IST)
+  startTime        String
+  endTime          String
+  requiredWorking  Int      @default(1)
+  requiredInCharge Int      @default(1)
+  sortOrder        Int      @default(0)
+  active           Boolean  @default(true)
+  assignments      ShiftAssignment[]
+}
+
+model Holiday {
+  id   String   @id @default(cuid())
+  date DateTime @unique @db.Date
+  name String
+}
+
+model LeaveRequest {
+  id          String      @id @default(cuid())
+  employeeId  String
+  employee    Employee    @relation("LeaveApplicant", fields: [employeeId], references: [id])
+  leaveType   String
+  startDate   DateTime    @db.Date
+  endDate     DateTime    @db.Date
+  reason      String
+  status      LeaveStatus @default(PENDING)
+  approverId  String?
+  approver    Employee?   @relation("LeaveApprover", fields: [approverId], references: [id])
+  remarks     String?
+  decidedAt   DateTime?
+  createdAt   DateTime    @default(now())
+  replacements ReplacementRequest[]
+}
+
+model Unavailability {
+  id         String             @id @default(cuid())
+  employeeId String
+  employee   Employee           @relation(fields: [employeeId], references: [id])
+  type       UnavailabilityType
+  start      DateTime
+  end        DateTime
+  note       String?
+  createdAt  DateTime           @default(now())
+
+  @@index([employeeId, start, end])
+}
+
+model ShiftAssignment {
+  id                 String           @id @default(cuid())
+  date               DateTime         @db.Date
+  shiftTypeId        String
+  shiftType          ShiftType        @relation(fields: [shiftTypeId], references: [id])
+  employeeId         String
+  employee           Employee         @relation("AssignedEmployee", fields: [employeeId], references: [id])
+  category           ShiftCategory
+  status             AssignmentStatus @default(ACTIVE)
+  /// Absolute start/end instants (derived from date + shift timings) for overlap checks
+  startsAt           DateTime
+  endsAt             DateTime
+  /// Set when this assignment was created as a replacement duty
+  isReplacement      Boolean          @default(false)
+  originalEmployeeId String?
+  originalEmployee   Employee?        @relation("OriginalEmployee", fields: [originalEmployeeId], references: [id])
+  overrideReason     String?
+  reminderSentAt     DateTime?
+  createdById        String?
+  createdAt          DateTime         @default(now())
+
+  replacementRequests ReplacementRequest[] @relation("RequestAssignment")
+  fulfilledBy         ReplacementRequest?  @relation("RequestResult")
+
+  @@index([date])
+  @@index([employeeId, startsAt, endsAt])
+}
+
+model ReplacementRequest {
+  id                    String            @id @default(cuid())
+  assignmentId          String
+  assignment            ShiftAssignment   @relation("RequestAssignment", fields: [assignmentId], references: [id])
+  category              ShiftCategory
+  requestedById         String
+  requestedBy           Employee          @relation("ReplacementRequester", fields: [requestedById], references: [id])
+  leaveRequestId        String?
+  leaveRequest          LeaveRequest?     @relation(fields: [leaveRequestId], references: [id])
+  reason                String
+  status                ReplacementStatus @default(PENDING_APPROVAL)
+  resultAssignmentId    String?           @unique
+  resultAssignment      ShiftAssignment?  @relation("RequestResult", fields: [resultAssignmentId], references: [id])
+  closedAt              DateTime?
+  createdAt             DateTime          @default(now())
+  attempts              ReplacementAttempt[]
+}
+
+model ReplacementAttempt {
+  id             String             @id @default(cuid())
+  requestId      String
+  request        ReplacementRequest @relation(fields: [requestId], references: [id])
+  iteration      Int
+  candidateId    String
+  candidate      Employee           @relation("AttemptCandidate", fields: [candidateId], references: [id])
+  approverId     String
+  approver       Employee           @relation("AttemptApprover", fields: [approverId], references: [id])
+  status         AttemptStatus      @default(PENDING)
+  /// Snapshot of the ranking used for this decision (transparency)
+  rankingSnapshot Json
+  remarks        String?
+  reminderSentAt DateTime?
+  escalatedAt    DateTime?
+  decidedAt      DateTime?
+  createdAt      DateTime           @default(now())
+
+  @@index([status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      Employee @relation(fields: [userId], references: [id])
+  kind      String
+  title     String
+  body      String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  entity         String
+  entityId       String
+  action         String
+  actorId        String?
+  actorName      String?
+  subjectName    String?
+  previousStatus String?
+  newStatus      String?
+  remarks        String?
+  data           Json?
+  createdAt      DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
