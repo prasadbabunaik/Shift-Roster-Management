@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WRLDC Shift Roster — Demo</title>
+  <meta name="description" content="Interactive demo of the Employee Leave & Shift Replacement Management System">
+  <style>/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-space-y-reverse:0;--tw-divide-y-reverse:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-tracking:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-red-50:oklch(97.1% .013 17.38);--color-red-100:oklch(93.6% .032 17.717);--color-red-200:oklch(88.5% .062 18.334);--color-red-300:oklch(80.8% .114 19.571);--color-red-600:oklch(57.7% .245 27.325);--color-red-700:oklch(50.5% .213 27.518);--color-red-800:oklch(44.4% .177 26.899);--color-amber-50:oklch(98.7% .022 95.277);--color-amber-100:oklch(96.2% .059 95.617);--color-amber-300:oklch(87.9% .169 91.605);--color-amber-400:oklch(82.8% .189 84.429);--color-amber-600:oklch(66.6% .179 58.318);--color-amber-700:oklch(55.5% .163 48.998);--color-amber-800:oklch(47.3% .137 46.201);--color-amber-900:oklch(41.4% .112 45.904);--color-yellow-50:oklch(98.7% .026 102.212);--color-green-50:oklch(98.2% .018 155.826);--color-green-100:oklch(96.2% .044 156.743);--color-green-200:oklch(92.5% .084 155.995);--color-green-300:oklch(87.1% .15 154.449);--color-green-700:oklch(52.7% .154 150.069);--color-green-800:oklch(44.8% .119 151.328);--color-sky-100:oklch(95.1% .026 236.824);--color-sky-900:oklch(39.1% .09 240.876);--color-blue-50:oklch(97% .014 254.604);--color-blue-100:oklch(93.2% .032 255.585);--color-blue-200:oklch(88.2% .059 254.128);--color-blue-300:oklch(80.9% .105 251.813);--color-blue-700:oklch(48.8% .243 264.376);--color-blue-800:oklch(42.4% .199 265.638);--color-indigo-200:oklch(87% .065 274.039);--color-indigo-900:oklch(35.9% .144 278.697);--color-purple-100:oklch(94.6% .033 307.174);--color-purple-200:oklch(90.2% .063 306.703);--color-purple-700:oklch(49.6% .265 301.924);--color-purple-800:oklch(43.8% .218 303.724);--color-purple-900:oklch(38.1% .176 304.987);--color-rose-50:oklch(96.9% .015 12.422);--color-slate-50:oklch(98.4% .003 247.858);--color-slate-100:oklch(96.8% .007 247.896);--color-slate-200:oklch(92.9% .013 255.508);--color-slate-300:oklch(86.9% .022 252.894);--color-slate-400:oklch(70.4% .04 256.788);--color-slate-500:oklch(55.4% .046 257.417);--color-slate-600:oklch(44.6% .043 257.281);--color-slate-700:oklch(37.2% .044 257.287);--color-slate-800:oklch(27.9% .041 260.031);--color-slate-900:oklch(20.8% .042 265.755);--color-white:#fff;--spacing:.25rem;--container-md:28rem;--container-3xl:48rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-3xl:1.875rem;--text-3xl--line-height:calc(2.25 / 1.875);--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;--tracking-wide:.025em;--tracking-widest:.1em;--radius-md:.375rem;--radius-lg:.5rem;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--color-brand-100:#d9e8ff;--color-brand-600:#1d4ed8;--color-brand-700:#1e40af;--color-brand-900:#172554}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components{.card{border-radius:var(--radius-lg);border-style:var(--tw-border-style);border-width:1px;border-color:var(--color-slate-200);background-color:var(--color-white);padding:calc(var(--spacing) * 4);--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.card-title{margin-bottom:calc(var(--spacing) * 3);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold);--tw-tracking:var(--tracking-wide);letter-spacing:var(--tracking-wide);color:var(--color-slate-500);text-transform:uppercase}.btn{cursor:pointer;justify-content:center;align-items:center;gap:var(--spacing);border-radius:var(--radius-md);background-color:var(--color-brand-600);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 1.5);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);color:var(--color-white);display:inline-flex}@media (hover:hover){.btn:hover{background-color:var(--color-brand-700)}}.btn:disabled{opacity:.5}.btn-secondary{cursor:pointer;justify-content:center;align-items:center;gap:var(--spacing);border-radius:var(--radius-md);border-style:var(--tw-border-style);border-width:1px;border-color:var(--color-slate-300);background-color:var(--color-white);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 1.5);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);color:var(--color-slate-700);display:inline-flex}@media (hover:hover){.btn-secondary:hover{background-color:var(--color-slate-50)}}.btn-danger{cursor:pointer;justify-content:center;align-items:center;gap:var(--spacing);border-radius:var(--radius-md);background-color:var(--color-red-600);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 1.5);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);color:var(--color-white);display:inline-flex}@media (hover:hover){.btn-danger:hover{background-color:var(--color-red-700)}}.btn-sm{padding-inline:calc(var(--spacing) * 2);padding-block:var(--spacing);font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.input{border-radius:var(--radius-md);border-style:var(--tw-border-style);border-width:1px;border-color:var(--color-slate-300);background-color:var(--color-white);width:100%;padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1.5);font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.input:focus{border-color:var(--color-brand-600);--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);--tw-ring-color:var(--color-brand-600);--tw-outline-style:none;outline-style:none}.label{margin-bottom:var(--spacing);font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height));--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium);color:var(--color-slate-600);display:block}.tbl{text-align:left;width:100%;font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.tbl th{border-bottom-style:var(--tw-border-style);border-bottom-width:1px;border-color:var(--color-slate-200);background-color:var(--color-slate-50);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height));--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold);--tw-tracking:var(--tracking-wide);letter-spacing:var(--tracking-wide);color:var(--color-slate-500);text-transform:uppercase}.tbl td{border-bottom-style:var(--tw-border-style);border-bottom-width:1px;border-color:var(--color-slate-100);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);vertical-align:top}.page-title{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height));--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold);color:var(--color-slate-800)}.muted{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height));color:var(--color-slate-500)}.link{color:var(--color-brand-600)}@media (hover:hover){.link:hover{text-decoration-line:underline}}}@layer utilities{.fixed{position:fixed}.sticky{position:sticky}.left-0{left:0}.z-10{z-index:10}.mt-1{margin-top:var(--spacing)}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mr-1{margin-right:var(--spacing)}.mr-2{margin-right:calc(var(--spacing) * 2)}.mb-2{margin-bottom:calc(var(--spacing) * 2)}.mb-3{margin-bottom:calc(var(--spacing) * 3)}.mb-4{margin-bottom:calc(var(--spacing) * 4)}.mb-6{margin-bottom:calc(var(--spacing) * 6)}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.inline-block{display:inline-block}.h-2{height:calc(var(--spacing) * 2)}.h-4{height:calc(var(--spacing) * 4)}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-2{width:calc(var(--spacing) * 2)}.w-8{width:calc(var(--spacing) * 8)}.w-32{width:calc(var(--spacing) * 32)}.w-40{width:calc(var(--spacing) * 40)}.w-44{width:calc(var(--spacing) * 44)}.w-52{width:calc(var(--spacing) * 52)}.w-56{width:calc(var(--spacing) * 56)}.w-60{width:calc(var(--spacing) * 60)}.w-72{width:calc(var(--spacing) * 72)}.w-96{width:calc(var(--spacing) * 96)}.w-full{width:100%}.max-w-3xl{max-width:var(--container-3xl)}.max-w-56{max-width:calc(var(--spacing) * 56)}.max-w-md{max-width:var(--container-md)}.min-w-0{min-width:0}.min-w-full{min-width:100%}.flex-1{flex:1}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-end{align-items:flex-end}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.gap-1{gap:var(--spacing)}.gap-2{gap:calc(var(--spacing) * 2)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-4{gap:calc(var(--spacing) * 4)}:where(.space-y-0\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * .5) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * .5) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-1>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(var(--spacing) * var(--tw-space-y-reverse));margin-block-end:calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-3>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-4>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)))}:where(.divide-y>:not(:last-child)){--tw-divide-y-reverse:0;border-bottom-style:var(--tw-border-style);border-top-style:var(--tw-border-style);border-top-width:calc(1px * var(--tw-divide-y-reverse));border-bottom-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)))}:where(.divide-slate-100>:not(:last-child)){border-color:var(--color-slate-100)}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded{border-radius:.25rem}.rounded-full{border-radius:2147483647px}.rounded-md{border-radius:var(--radius-md)}.border{border-style:var(--tw-border-style);border-width:1px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-r{border-right-style:var(--tw-border-style);border-right-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-amber-300{border-color:var(--color-amber-300)}.border-green-200{border-color:var(--color-green-200)}.border-green-300{border-color:var(--color-green-300)}.border-red-200{border-color:var(--color-red-200)}.border-red-300{border-color:var(--color-red-300)}.border-slate-100{border-color:var(--color-slate-100)}.border-slate-200{border-color:var(--color-slate-200)}.border-slate-300{border-color:var(--color-slate-300)}.border-white\/10{border-color:#ffffff1a}@supports (color:color-mix(in lab, red, red)){.border-white\/10{border-color:color-mix(in oklab, var(--color-white) 10%, transparent)}}.bg-amber-50{background-color:var(--color-amber-50)}.bg-amber-100{background-color:var(--color-amber-100)}.bg-amber-400{background-color:var(--color-amber-400)}.bg-blue-50\/60{background-color:#eff6ff99}@supports (color:color-mix(in lab, red, red)){.bg-blue-50\/60{background-color:color-mix(in oklab, var(--color-blue-50) 60%, transparent)}}.bg-blue-100{background-color:var(--color-blue-100)}.bg-brand-100{background-color:var(--color-brand-100)}.bg-brand-600{background-color:var(--color-brand-600)}.bg-brand-900{background-color:var(--color-brand-900)}.bg-green-50{background-color:var(--color-green-50)}.bg-green-100{background-color:var(--color-green-100)}.bg-indigo-200{background-color:var(--color-indigo-200)}.bg-purple-100{background-color:var(--color-purple-100)}.bg-purple-200{background-color:var(--color-purple-200)}.bg-red-50{background-color:var(--color-red-50)}.bg-red-100{background-color:var(--color-red-100)}.bg-rose-50{background-color:var(--color-rose-50)}.bg-sky-100{background-color:var(--color-sky-100)}.bg-slate-50{background-color:var(--color-slate-50)}.bg-slate-100{background-color:var(--color-slate-100)}.bg-white{background-color:var(--color-white)}.bg-yellow-50{background-color:var(--color-yellow-50)}.p-0{padding:0}.p-2{padding:calc(var(--spacing) * 2)}.p-3{padding:calc(var(--spacing) * 3)}.p-4{padding:calc(var(--spacing) * 4)}.p-6{padding:calc(var(--spacing) * 6)}.px-0\.5{padding-inline:calc(var(--spacing) * .5)}.px-1{padding-inline:var(--spacing)}.px-1\.5{padding-inline:calc(var(--spacing) * 1.5)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-3{padding-inline:calc(var(--spacing) * 3)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-5{padding-inline:calc(var(--spacing) * 5)}.px-6{padding-inline:calc(var(--spacing) * 6)}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1{padding-block:var(--spacing)}.py-1\.5{padding-block:calc(var(--spacing) * 1.5)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-2\.5{padding-block:calc(var(--spacing) * 2.5)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-4{padding-block:calc(var(--spacing) * 4)}.py-6{padding-block:calc(var(--spacing) * 6)}.pt-2{padding-top:calc(var(--spacing) * 2)}.pt-3{padding-top:calc(var(--spacing) * 3)}.pt-6{padding-top:calc(var(--spacing) * 6)}.text-center{text-align:center}.text-left{text-align:left}.text-right{text-align:right}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-3xl{font-size:var(--text-3xl);line-height:var(--tw-leading,var(--text-3xl--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\[10px\]{font-size:10px}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-wide{--tw-tracking:var(--tracking-wide);letter-spacing:var(--tracking-wide)}.tracking-widest{--tw-tracking:var(--tracking-widest);letter-spacing:var(--tracking-widest)}.whitespace-nowrap{white-space:nowrap}.text-amber-600{color:var(--color-amber-600)}.text-amber-700{color:var(--color-amber-700)}.text-amber-800{color:var(--color-amber-800)}.text-amber-900{color:var(--color-amber-900)}.text-blue-200\/70{color:#bedbffb3}@supports (color:color-mix(in lab, red, red)){.text-blue-200\/70{color:color-mix(in oklab, var(--color-blue-200) 70%, transparent)}}.text-blue-300{color:var(--color-blue-300)}.text-blue-700{color:var(--color-blue-700)}.text-blue-800{color:var(--color-blue-800)}.text-brand-600{color:var(--color-brand-600)}.text-green-700{color:var(--color-green-700)}.text-green-800{color:var(--color-green-800)}.text-indigo-900{color:var(--color-indigo-900)}.text-purple-700{color:var(--color-purple-700)}.text-purple-800{color:var(--color-purple-800)}.text-purple-900{color:var(--color-purple-900)}.text-red-600{color:var(--color-red-600)}.text-red-700{color:var(--color-red-700)}.text-red-800{color:var(--color-red-800)}.text-sky-900{color:var(--color-sky-900)}.text-slate-200{color:var(--color-slate-200)}.text-slate-400{color:var(--color-slate-400)}.text-slate-500{color:var(--color-slate-500)}.text-slate-600{color:var(--color-slate-600)}.text-slate-700{color:var(--color-slate-700)}.text-slate-800{color:var(--color-slate-800)}.text-slate-900{color:var(--color-slate-900)}.text-white{color:var(--color-white)}.capitalize{text-transform:capitalize}.uppercase{text-transform:uppercase}.line-through{text-decoration-line:line-through}.underline{text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}@media (hover:hover){.hover\:bg-slate-50:hover{background-color:var(--color-slate-50)}.hover\:bg-white\/10:hover{background-color:#ffffff1a}@supports (color:color-mix(in lab, red, red)){.hover\:bg-white\/10:hover{background-color:color-mix(in oklab, var(--color-white) 10%, transparent)}}.hover\:underline:hover{text-decoration-line:underline}}@media (min-width:48rem){.md\:col-span-2{grid-column:span 2/span 2}.md\:col-span-3{grid-column:span 3/span 3}.md\:col-span-4{grid-column:span 4/span 4}.md\:col-span-5{grid-column:span 5/span 5}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.md\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.md\:items-center{align-items:center}}@media (min-width:64rem){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:80rem){.xl\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}}}@media print{nav,header,.no-print{display:none!important}}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-divide-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}
+</style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+  <div id="root"></div>
+  <noscript>This demo needs JavaScript.</noscript>
+  <script>/* Browser-only demo of the Shift Roster engine (GitHub Pages).
+ * Mirrors src/lib/{availability,ranking,replacement,leave,roster}.ts using localStorage instead of PostgreSQL.
+ * The production application is the Next.js app in this repository. */
+"use strict";
+
+const STORE_KEY = "srm-demo-v1";
+const DAY = 86400000;
+const IST = 330 * 60000;
+
+// ---------- time ----------
+const T = {
+  todayStr: () => new Date(Date.now() + IST).toISOString().slice(0, 10),
+  add: (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10),
+  dow: (d) => new Date(d + "T00:00:00Z").getUTCDay(),
+  mins: (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; },
+  interval(date, st) {
+    const s = T.mins(st.startTime); let e = T.mins(st.endTime); if (e <= s) e += 1440;
+    const base = Date.parse(date + "T00:00:00Z") - IST;
+    return { s: base + s * 60000, e: base + e * 60000 };
+  },
+  dayRange: (from, to) => ({ s: Date.parse(from + "T00:00:00Z") - IST, e: Date.parse(T.add(to, 1) + "T00:00:00Z") - IST }),
+  local: (v) => Date.parse(v + ":00+05:30"),
+  overlaps: (a, b, c, d) => a < d && c < b,
+  fmtDate: (d) => d ? new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "2-digit", month: "short", year: "numeric" }) : "—",
+  fmtDT: (ms) => ms ? new Date(ms).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "—",
+  WEEKDAYS: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+};
+
+const PRIORITY_RULES = {
+  LEAST_DUTIES: "Fewest replacement duties since reference date (0 duties first)",
+  EARLIEST_LAST_DUTY: "Last replacement duty performed earliest (never performed first)",
+  SAME_DEPARTMENT_FIRST: "Prefer employees from the requester's department",
+};
+const UNAV_LABEL = { MEETING: "Scheduled meeting", TRAINING: "Training programme", OFFICIAL_ASSIGNMENT: "Official assignment", PERSONAL: "Personal commitment", COMP_OFF: "Compensatory off", WEEKLY_OFF: "Weekly off", OTHER: "Unavailable" };
+const LEAVE_TYPES = ["Earned Leave", "Casual Leave", "Half Pay Leave", "Sick Leave", "Compensatory Off", "Special Leave", "Other"];
+
+class UserError extends Error {}
+
+// ---------- store ----------
+let S;
+let seq = 0;
+const uid = (p) => `${p}${Date.now().toString(36)}${(seq++).toString(36)}`;
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+function load() {
+  try { S = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { S = null; }
+  if (!S || !S.employees) { S = seed(); save(); }
+}
+function resetDemo() { S = seed(); save(); }
+const emp = (id) => S.employees.find((e) => e.id === id);
+const dept = (id) => S.depts.find((d) => d.id === id);
+const shiftType = (id) => S.shiftTypes.find((s) => s.id === id);
+const hasRole = (u, ...r) => u.roles.includes("ADMIN") || r.some((x) => u.roles.includes(x));
+const withRole = (r) => S.employees.filter((e) => e.active && e.roles.includes(r)).map((e) => e.id);
+
+function audit(e) {
+  S.audit.push({ id: uid("al"), at: Date.now(), actorName: e.actor ? e.actor.name : "System", ...e, actor: undefined });
+}
+function notify(ids, n) {
+  for (const userId of new Set(ids.filter(Boolean))) S.notifications.push({ id: uid("n"), userId, at: Date.now(), read: false, ...n });
+}
+
+// ---------- seed (same shape as prisma/seed.ts) ----------
+function seed() {
+  const s = { depts: [], employees: [], shiftTypes: [], assignments: [], leaves: [], unavail: [], requests: [], attempts: [], notifications: [], audit: [], holidays: [], delegations: [], settings: {} };
+  const today = T.todayStr();
+  s.settings = { referenceStartDate: T.add(today, -60), restPeriodHours: 12, approvalReminderHours: 4, approvalEscalationHours: 12, priorityRules: ["LEAST_DUTIES", "EARLIEST_LAST_DUTY"], countScheduledDuties: true, approverMode: "CANDIDATE_HOD", weeklyOffBlocksAvailability: true, holidaysBlockAvailability: false };
+  for (const [code, name] of [["SO", "System Operation"], ["MO", "Market Operation"], ["SCADA", "SCADA & Communication"], ["IT", "Information Technology"], ["SL", "System Logistics"]]) s.depts.push({ id: "d_" + code, code, name, hodId: null });
+  let n = 1;
+  const mk = (o) => {
+    const e = { id: "e" + n, empCode: "E" + String(n++).padStart(4, "0"), name: o.name, email: o.name.toLowerCase().replace(/[^a-z]+/g, ".") + "@wrldc.example", designation: o.designation, departmentId: "d_" + o.dept, roles: o.roles || ["EMPLOYEE"], eligibleWorking: o.working ?? true, eligibleInCharge: o.inCharge ?? false, weeklyOff: o.weeklyOff === undefined ? 0 : o.weeklyOff, active: true };
+    s.employees.push(e); return e;
+  };
+  mk({ name: "System Administrator", dept: "IT", designation: "Manager (IT)", roles: ["ADMIN", "EMPLOYEE"], working: false });
+  const hodNames = { SO: "Rajesh Kulkarni", MO: "Anita Deshpande", SCADA: "Vikram Joshi", IT: "Meera Iyer", SL: "Suresh Patil" };
+  for (const code in hodNames) { const h = mk({ name: hodNames[code], dept: code, designation: "Chief Manager & HoD", roles: ["HOD", "EMPLOYEE"], working: false, inCharge: code === "SO" }); s.depts.find((d) => d.code === code).hodId = h.id; }
+  const teamNames = [["Prakash Rao", "Amit Shah", "Neha Gupta", "Rohan Mehta"], ["Sunil Pawar", "Kavita Nair", "Arjun Singh", "Pooja Jain"], ["Deepak Verma", "Sneha Kulkarni", "Rahul Bhosale", "Isha Trivedi"], ["Manoj Tiwari", "Priya Menon", "Karan Malhotra", "Divya Reddy"], ["Ashok Yadav", "Swati Joshi", "Nikhil Chavan", "Ritu Saxena"]];
+  const teamDept = ["SO", "SO", "MO", "SO", "SCADA"];
+  const teams = teamNames.map(([ic, ...w], t) => ({ ic: mk({ name: ic, dept: teamDept[t], designation: "Senior Manager (Shift In-charge)", roles: ["SHIFT_INCHARGE", "EMPLOYEE"], inCharge: true, weeklyOff: null }).id, w: w.map((x) => mk({ name: x, dept: teamDept[t], designation: "Engineer (Shift)", weeklyOff: null }).id) }));
+  const pool = [["Ganesh Kale", "MO", true], ["Shalini Pillai", "MO", false], ["Harish Bhat", "SCADA", false], ["Lata Mane", "SCADA", true], ["Omkar Sawant", "IT", false], ["Farah Khan", "SL", false], ["Tushar Ghosh", "SL", true], ["Varsha Naik", "SO", false], ["Yogesh Shinde", "SO", true], ["Bhavna Desai", "MO", false]].map(([name, d, ic]) => mk({ name, dept: d, designation: ic ? "Manager" : "Deputy Manager", inCharge: ic }).id);
+  s.shiftTypes = [["M", "Morning", "06:00", "14:00"], ["E", "Evening", "14:00", "22:00"], ["N", "Night", "22:00", "06:00"]].map(([code, name, startTime, endTime], i) => ({ id: "s_" + code, code, name, startTime, endTime, requiredWorking: 3, requiredInCharge: 1, sortOrder: i }));
+  const epoch = Date.parse("2026-01-05T00:00:00Z");
+  for (let d = T.add(today, -60); d <= T.add(today, 45); d = T.add(d, 1)) {
+    const di = Math.round((Date.parse(d + "T00:00:00Z") - epoch) / DAY);
+    for (let t = 0; t < 5; t++) {
+      const pos = (((di - t) % 5) + 5) % 5; if (pos > 2) continue;
+      const st = s.shiftTypes[pos]; const iv = T.interval(d, st);
+      const add = (employeeId, category) => s.assignments.push({ id: uid("a"), date: d, shiftTypeId: st.id, employeeId, category, status: "ACTIVE", s: iv.s, e: iv.e, isReplacement: false, originalEmployeeId: null, overrideReason: null });
+      add(teams[t].ic, "IN_CHARGE"); teams[t].w.forEach((w) => add(w, "WORKING"));
+    }
+  }
+  let off = 3;
+  for (const [pi, count] of [[0, 5], [1, 2], [2, 0], [3, 3], [4, 1], [5, 1], [7, 2]]) {
+    for (let k = 0; k < count; k++) {
+      const day = T.add(s.settings.referenceStartDate, off); off += 3;
+      if (T.dow(day) === 0) continue;
+      const tgt = s.assignments.find((a) => a.date === day && a.category === "WORKING" && a.status === "ACTIVE" && a.shiftTypeId === "s_E");
+      if (!tgt) continue;
+      tgt.status = "REPLACED";
+      const r = { id: uid("a"), date: day, shiftTypeId: tgt.shiftTypeId, employeeId: pool[pi], category: "WORKING", status: "ACTIVE", s: tgt.s, e: tgt.e, isReplacement: true, originalEmployeeId: tgt.employeeId, overrideReason: null };
+      s.assignments.push(r);
+      const req = { id: uid("r"), assignmentId: tgt.id, category: "WORKING", requestedById: tgt.employeeId, leaveId: null, reason: "Personal reasons (historical)", status: "APPROVED", resultAssignmentId: r.id, createdAt: tgt.s - 2 * DAY, closedAt: tgt.s - DAY };
+      s.requests.push(req);
+      s.attempts.push({ id: uid("t"), requestId: req.id, iteration: 1, candidateId: pool[pi], approverId: s.depts.find((x) => x.id === s.employees.find((e) => e.id === pool[pi]).departmentId).hodId, status: "APPROVED", snapshot: null, remarks: null, createdAt: req.createdAt, decidedAt: req.closedAt });
+    }
+  }
+  for (const y of [2026, 2027]) for (const [md, name] of [["01-26", "Republic Day"], ["08-15", "Independence Day"], ["10-02", "Gandhi Jayanti"], ["05-01", "Maharashtra Day"]]) s.holidays.push({ date: `${y}-${md}`, name });
+  const at = (d, hm) => Date.parse(`${d}T${hm}:00+05:30`);
+  s.unavail.push({ id: uid("u"), employeeId: pool[2], type: "TRAINING", s: at(T.add(today, 2), "09:00"), e: at(T.add(today, 4), "18:00"), note: "Protection course" });
+  s.unavail.push({ id: uid("u"), employeeId: pool[4], type: "MEETING", s: at(T.add(today, 3), "10:00"), e: at(T.add(today, 3), "16:00"), note: "OCC meeting" });
+  s.unavail.push({ id: uid("u"), employeeId: pool[6], type: "OFFICIAL_ASSIGNMENT", s: at(T.add(today, 1), "08:00"), e: at(T.add(today, 6), "20:00"), note: "Site visit" });
+  s.leaves.push({ id: uid("l"), employeeId: teams[0].w[0], leaveType: "Earned Leave", startDate: T.add(today, 5), endDate: T.add(today, 7), reason: "Family function", status: "PENDING", approverId: s.depts[0].hodId, remarks: null, createdAt: Date.now(), decidedAt: null });
+  s.currentUserId = null;
+  return s;
+}
+
+// ---------- approver ----------
+function resolveApprover(deptId, excludeId) {
+  const today = T.todayStr();
+  const del = S.delegations.filter((d) => d.departmentId === deptId && d.startDate <= today && d.endDate >= today).pop();
+  const d = dept(deptId);
+  const opts = [del && del.delegateId, d && d.hodId].filter((x) => x && x !== excludeId);
+  if (opts.length) return opts[0];
+  const a = S.employees.find((e) => e.active && e.roles.includes("ADMIN") && e.id !== excludeId);
+  if (!a) throw new UserError("No approving authority configured");
+  return a.id;
+}
+
+// ---------- availability + ranking ----------
+function evaluate(slot, { excludeIds = [], ignoreReq, onlyIds } = {}) {
+  const st = S.settings; const rest = st.restPeriodHours * 3600000; const now = Date.now();
+  const ws = slot.s - rest, we = slot.e + rest;
+  const refStart = T.dayRange(st.referenceStartDate, st.referenceStartDate).s;
+  const hol = st.holidaysBlockAvailability && S.holidays.find((h) => h.date === slot.date);
+  return S.employees
+    .filter((e) => e.active && (slot.category === "IN_CHARGE" ? e.eligibleInCharge : e.eligibleWorking) && !excludeIds.includes(e.id) && (!onlyIds || onlyIds.includes(e.id)))
+    .sort((a, b) => a.empCode.localeCompare(b.empCode))
+    .map((e) => {
+      const reasons = [];
+      for (const l of S.leaves) if (l.employeeId === e.id && l.status === "APPROVED") { const iv = T.dayRange(l.startDate, l.endDate); if (T.overlaps(iv.s, iv.e, slot.s, slot.e)) reasons.push(`On approved leave (${l.leaveType})`); }
+      for (const u of S.unavail) if (u.employeeId === e.id && T.overlaps(u.s, u.e, slot.s, slot.e)) reasons.push(`${UNAV_LABEL[u.type]}${u.note ? ": " + u.note : ""}`);
+      for (const a of S.assignments) if (a.employeeId === e.id && a.status === "ACTIVE" && a.s < we && a.e > ws) reasons.push(T.overlaps(a.s, a.e, slot.s, slot.e) ? `Already assigned to ${shiftType(a.shiftTypeId).name} shift` : `Rest period: ${shiftType(a.shiftTypeId).name} shift within ${st.restPeriodHours}h`);
+      let openProposals = 0;
+      for (const t of S.attempts) if (t.candidateId === e.id && t.status === "PENDING" && t.requestId !== ignoreReq) {
+        openProposals++;
+        const a = S.assignments.find((x) => x.id === S.requests.find((r) => r.id === t.requestId).assignmentId);
+        if (a.s < we && a.e > ws) reasons.push("Already proposed for another overlapping replacement");
+      }
+      if (st.weeklyOffBlocksAvailability && e.weeklyOff === T.dow(slot.date)) reasons.push(`Weekly off (${T.WEEKDAYS[e.weeklyOff]})`);
+      if (hol) reasons.push(`Public holiday: ${hol.name}`);
+      const duties = S.assignments.filter((a) => a.employeeId === e.id && a.isReplacement && a.status === "ACTIVE" && a.s >= refStart && (st.countScheduledDuties || a.e <= now));
+      const last = duties.reduce((m, a) => Math.max(m, a.e), 0) || null;
+      return { id: e.id, empCode: e.empCode, name: e.name, departmentId: e.departmentId, department: dept(e.departmentId).name, dutyCount: duties.length + (st.countScheduledDuties ? openProposals : 0), lastDutyAt: last, available: reasons.length === 0, reasons: [...new Set(reasons)] };
+    });
+}
+
+function rankCandidates(list, rules, reqDept) {
+  const cmp = {
+    LEAST_DUTIES: (a, b) => a.dutyCount - b.dutyCount,
+    EARLIEST_LAST_DUTY: (a, b) => (a.lastDutyAt ?? -Infinity) - (b.lastDutyAt ?? -Infinity) || 0,
+    SAME_DEPARTMENT_FIRST: (a, b) => Number(b.departmentId === reqDept) - Number(a.departmentId === reqDept),
+  };
+  return [...list].sort((a, b) => { for (const r of rules) { const d = cmp[r](a, b); if (d && !Number.isNaN(d)) return d; } return a.empCode.localeCompare(b.empCode); });
+}
+
+function conflictsFor(employeeId, slot, ignoreId) {
+  const st = S.settings; const rest = st.restPeriodHours * 3600000;
+  const out = S.assignments.filter((a) => a.employeeId === employeeId && a.status === "ACTIVE" && a.id !== ignoreId && a.s < slot.e + rest && a.e > slot.s - rest)
+    .map((a) => T.overlaps(a.s, a.e, slot.s, slot.e) ? `Overlaps existing ${shiftType(a.shiftTypeId).name} shift` : `Violates ${st.restPeriodHours}h rest period (${shiftType(a.shiftTypeId).name} shift)`);
+  if (S.leaves.some((l) => l.employeeId === employeeId && l.status === "APPROVED" && l.startDate <= slot.date && l.endDate >= slot.date)) out.push("Employee is on approved leave");
+  const u = S.unavail.find((x) => x.employeeId === employeeId && T.overlaps(x.s, x.e, slot.s, slot.e));
+  if (u) out.push(`Employee marked unavailable (${UNAV_LABEL[u.type]})`);
+  return out;
+}
+
+// ---------- replacement workflow ----------
+const describe = (a) => `${shiftType(a.shiftTypeId).name} shift on ${T.fmtDate(a.date)}`;
+
+function createRequest({ assignmentId, reason, actor, leaveId }) {
+  const a = S.assignments.find((x) => x.id === assignmentId);
+  if (!a || a.status !== "ACTIVE") throw new UserError("Shift assignment not found or no longer active.");
+  if (a.employeeId !== actor.id && !actor.roles.includes("ADMIN") && !leaveId) throw new UserError("You can only request replacement for your own shifts.");
+  if (a.s <= Date.now()) throw new UserError("This shift has already started.");
+  const open = S.requests.find((r) => r.assignmentId === a.id && r.status === "PENDING_APPROVAL");
+  if (open) return open.id;
+  if (!reason.trim()) throw new UserError("A reason is required.");
+  const r = { id: uid("r"), assignmentId: a.id, category: a.category, requestedById: a.employeeId, leaveId: leaveId || null, reason: reason.trim(), status: "PENDING_APPROVAL", resultAssignmentId: null, createdAt: Date.now(), closedAt: null };
+  S.requests.push(r);
+  audit({ entity: "ReplacementRequest", entityId: r.id, action: "CREATED", actor, newStatus: "PENDING_APPROVAL", remarks: reason });
+  notify([...withRole("SHIFT_INCHARGE"), a.employeeId], { kind: "REPLACEMENT_REQUESTED", title: "Shift replacement requested", body: `Replacement requested for ${describe(a)}. Reason: ${reason}`, link: `#/replacement/${r.id}` });
+  proposeNext(r.id, actor);
+  return r.id;
+}
+
+function proposeNext(reqId, actor) {
+  const r = S.requests.find((x) => x.id === reqId);
+  if (!r || r.status !== "PENDING_APPROVAL") return;
+  const atts = S.attempts.filter((t) => t.requestId === r.id);
+  if (atts.some((t) => t.status === "PENDING")) return;
+  const a = S.assignments.find((x) => x.id === r.assignmentId);
+  const requester = emp(r.requestedById);
+  const evals = evaluate({ date: a.date, s: a.s, e: a.e, category: a.category }, { excludeIds: [a.employeeId, ...atts.map((t) => t.candidateId)], ignoreReq: r.id });
+  const ranked = rankCandidates(evals.filter((x) => x.available), S.settings.priorityRules, requester.departmentId);
+  const snapshot = { rules: S.settings.priorityRules, generatedAt: Date.now(), ranked: ranked.map((x, i) => ({ rank: i + 1, id: x.id, empCode: x.empCode, name: x.name, department: x.department, dutyCount: x.dutyCount, lastDutyAt: x.lastDutyAt })), unavailable: evals.filter((x) => !x.available).map((x) => ({ id: x.id, name: x.name, department: x.department, reasons: x.reasons })) };
+  if (!ranked.length) {
+    r.status = "EXHAUSTED"; r.closedAt = Date.now(); r.finalSnapshot = snapshot;
+    audit({ entity: "ReplacementRequest", entityId: r.id, action: "EXHAUSTED", actor, previousStatus: "PENDING_APPROVAL", newStatus: "EXHAUSTED", remarks: `No eligible and available employee left after ${atts.length} attempt(s).` });
+    notify([r.requestedById, ...withRole("SHIFT_INCHARGE"), ...withRole("ADMIN")], { kind: "NO_REPLACEMENT_AVAILABLE", title: "No eligible replacement available", body: `All eligible alternatives are exhausted for ${describe(a)}. The shift is VACANT.`, link: `#/replacement/${r.id}` });
+    return;
+  }
+  const pick = ranked[0];
+  const approverId = resolveApprover(S.settings.approverMode === "REQUESTER_HOD" ? requester.departmentId : pick.departmentId, pick.id);
+  const t = { id: uid("t"), requestId: r.id, iteration: atts.length + 1, candidateId: pick.id, approverId, status: "PENDING", snapshot, remarks: null, createdAt: Date.now(), decidedAt: null };
+  S.attempts.push(t);
+  audit({ entity: "ReplacementRequest", entityId: r.id, action: "CANDIDATE_PROPOSED", actor, subjectName: pick.name, newStatus: "PENDING", remarks: `Iteration ${t.iteration}: ${pick.name} (${pick.empCode}) — ${pick.dutyCount} duties since reference date; awaiting approval.` });
+  const what = describe(a);
+  notify([approverId], { kind: "APPROVAL_PENDING", title: "Replacement approval pending", body: `${pick.name} is proposed to replace ${emp(a.employeeId).name} for ${what}.`, link: `#/replacement/${r.id}` });
+  notify([pick.id], { kind: "REPLACEMENT_PROPOSED", title: "You have been proposed as a shift replacement", body: `You are proposed for ${what}, pending HoD approval.`, link: `#/replacement/${r.id}` });
+  notify([r.requestedById], { kind: "REPLACEMENT_PROPOSED", title: "Replacement candidate proposed", body: `${pick.name} has been proposed for ${what}; awaiting approval.`, link: `#/replacement/${r.id}` });
+}
+
+function decideAttempt({ attemptId, approve, remarks, actor }) {
+  const t = S.attempts.find((x) => x.id === attemptId);
+  if (!t || t.status !== "PENDING") throw new UserError("This approval has already been decided.");
+  if (t.approverId !== actor.id && !actor.roles.includes("ADMIN")) throw new UserError("You are not the approving authority for this request.");
+  const r = S.requests.find((x) => x.id === t.requestId); const a = S.assignments.find((x) => x.id === r.assignmentId); const cand = emp(t.candidateId);
+  remarks = remarks.trim();
+  if (!approve) {
+    if (!remarks) throw new UserError("Remarks are mandatory when rejecting.");
+    Object.assign(t, { status: "REJECTED", remarks, decidedAt: Date.now() });
+    audit({ entity: "ReplacementRequest", entityId: r.id, action: "CANDIDATE_REJECTED", actor, subjectName: cand.name, previousStatus: "PENDING", newStatus: "REJECTED", remarks });
+    notify([r.requestedById, t.candidateId], { kind: "REPLACEMENT_REJECTED", title: "Proposed replacement rejected", body: `${cand.name} was not approved for ${describe(a)}. The next eligible employee is being considered.`, link: `#/replacement/${r.id}` });
+    proposeNext(r.id, actor);
+    return "Rejected. The next eligible employee has been proposed (if any).";
+  }
+  const [chk] = evaluate({ date: a.date, s: a.s, e: a.e, category: a.category }, { onlyIds: [t.candidateId], ignoreReq: r.id });
+  if (!chk || !chk.available) {
+    const why = chk ? chk.reasons.join("; ") : "not eligible";
+    Object.assign(t, { status: "WITHDRAWN", remarks: "No longer available: " + why, decidedAt: Date.now() });
+    audit({ entity: "ReplacementRequest", entityId: r.id, action: "CANDIDATE_WITHDRAWN", actor, subjectName: cand.name, previousStatus: "PENDING", newStatus: "WITHDRAWN", remarks: why });
+    proposeNext(r.id, actor);
+    throw new UserError(`${cand.name} is no longer available (${why}). The next eligible employee has been proposed.`);
+  }
+  Object.assign(t, { status: "APPROVED", remarks: remarks || null, decidedAt: Date.now() });
+  a.status = "REPLACED";
+  const n = { id: uid("a"), date: a.date, shiftTypeId: a.shiftTypeId, employeeId: t.candidateId, category: a.category, status: "ACTIVE", s: a.s, e: a.e, isReplacement: true, originalEmployeeId: a.employeeId, overrideReason: null };
+  S.assignments.push(n);
+  Object.assign(r, { status: "APPROVED", resultAssignmentId: n.id, closedAt: Date.now() });
+  audit({ entity: "ReplacementRequest", entityId: r.id, action: "APPROVED", actor, subjectName: cand.name, previousStatus: "PENDING_APPROVAL", newStatus: "APPROVED", remarks });
+  audit({ entity: "ShiftAssignment", entityId: a.id, action: "REPLACED", actor, subjectName: emp(a.employeeId).name, previousStatus: "ACTIVE", newStatus: "REPLACED", remarks: `Replaced by ${cand.name}` });
+  notify([r.requestedById, a.employeeId, t.candidateId], { kind: "REPLACEMENT_APPROVED", title: "Shift replacement approved", body: `${cand.name} will perform the ${describe(a)} in place of ${emp(a.employeeId).name}.`, link: `#/replacement/${r.id}` });
+  notify(withRole("SHIFT_INCHARGE"), { kind: "ROSTER_CHANGED", title: "Shift roster revised", body: `${describe(a)}: ${emp(a.employeeId).name} → ${cand.name}.`, link: `#/roster?view=day&date=${a.date}` });
+  return "Replacement approved; roster updated.";
+}
+
+function cancelRequest(reqId, actor, remarks) {
+  const r = S.requests.find((x) => x.id === reqId);
+  if (!r || r.status !== "PENDING_APPROVAL") throw new UserError("Only open requests can be cancelled.");
+  if (!remarks.trim()) throw new UserError("A reason is required.");
+  S.attempts.filter((t) => t.requestId === reqId && t.status === "PENDING").forEach((t) => Object.assign(t, { status: "WITHDRAWN", remarks: "Request cancelled", decidedAt: Date.now() }));
+  Object.assign(r, { status: "CANCELLED", closedAt: Date.now() });
+  audit({ entity: "ReplacementRequest", entityId: reqId, action: "CANCELLED", actor, previousStatus: "PENDING_APPROVAL", newStatus: "CANCELLED", remarks });
+  return "Request cancelled.";
+}
+
+// ---------- leave ----------
+function applyLeave({ actor, leaveType, from, to, reason }) {
+  if (!from || !to) throw new UserError("Dates are required.");
+  if (to < from) throw new UserError("End date must be on or after the start date.");
+  if (!reason.trim()) throw new UserError("Reason is required.");
+  const clash = S.leaves.find((l) => l.employeeId === actor.id && ["PENDING", "APPROVED"].includes(l.status) && l.startDate <= to && l.endDate >= from);
+  if (clash) throw new UserError(`Overlaps an existing ${clash.status.toLowerCase()} leave.`);
+  const approverId = resolveApprover(actor.departmentId, actor.id);
+  const l = { id: uid("l"), employeeId: actor.id, leaveType, startDate: from, endDate: to, reason: reason.trim(), status: "PENDING", approverId, remarks: null, createdAt: Date.now(), decidedAt: null };
+  S.leaves.push(l);
+  audit({ entity: "LeaveRequest", entityId: l.id, action: "SUBMITTED", actor, subjectName: actor.name, newStatus: "PENDING", remarks: reason });
+  const shifts = S.assignments.filter((a) => a.employeeId === actor.id && a.status === "ACTIVE" && a.date >= from && a.date <= to).length;
+  notify([approverId], { kind: "LEAVE_SUBMITTED", title: "Leave application pending approval", body: `${actor.name} applied for ${leaveType} from ${T.fmtDate(from)} to ${T.fmtDate(to)}.${shifts ? ` ${shifts} rostered shift(s) will need replacement.` : ""}`, link: "#/approvals" });
+  return `Leave application submitted and forwarded to ${emp(approverId).name}.`;
+}
+
+function decideLeave({ leaveId, approve, remarks, actor }) {
+  const l = S.leaves.find((x) => x.id === leaveId);
+  if (!l || l.status !== "PENDING") throw new UserError("Leave application not found or already decided.");
+  if (l.approverId !== actor.id && !actor.roles.includes("ADMIN")) throw new UserError("You are not the approving authority for this application.");
+  if (!approve && !remarks.trim()) throw new UserError("Remarks are mandatory when rejecting.");
+  const status = approve ? "APPROVED" : "REJECTED";
+  Object.assign(l, { status, remarks: remarks.trim() || null, decidedAt: Date.now(), approverId: actor.id });
+  const e = emp(l.employeeId);
+  audit({ entity: "LeaveRequest", entityId: l.id, action: status, actor, subjectName: e.name, previousStatus: "PENDING", newStatus: status, remarks });
+  notify([l.employeeId], { kind: approve ? "LEAVE_APPROVED" : "LEAVE_REJECTED", title: `Leave ${status.toLowerCase()}`, body: `Your ${l.leaveType} from ${T.fmtDate(l.startDate)} to ${T.fmtDate(l.endDate)} was ${status.toLowerCase()}.`, link: "#/leave" });
+  if (!approve) return "Leave rejected.";
+  const iv = T.dayRange(l.startDate, l.endDate);
+  for (const t of S.attempts.filter((x) => x.candidateId === l.employeeId && x.status === "PENDING")) {
+    const a = S.assignments.find((x) => x.id === S.requests.find((r) => r.id === t.requestId).assignmentId);
+    if (!T.overlaps(a.s, a.e, iv.s, iv.e)) continue;
+    Object.assign(t, { status: "WITHDRAWN", remarks: `${e.name} is on approved leave`, decidedAt: Date.now() });
+    audit({ entity: "ReplacementRequest", entityId: t.requestId, action: "CANDIDATE_WITHDRAWN", actor, previousStatus: "PENDING", newStatus: "WITHDRAWN", remarks: `${e.name} is on approved leave` });
+    proposeNext(t.requestId, actor);
+  }
+  const affected = S.assignments.filter((a) => a.employeeId === l.employeeId && a.status === "ACTIVE" && a.date >= l.startDate && a.date <= l.endDate && a.s > Date.now()).sort((x, y) => x.s - y.s);
+  for (const a of affected) createRequest({ assignmentId: a.id, reason: `Approved ${l.leaveType} (${T.fmtDate(l.startDate)} – ${T.fmtDate(l.endDate)})`, actor, leaveId: l.id });
+  return `Leave approved.${affected.length ? ` ${affected.length} shift replacement request(s) initiated automatically.` : ""}`;
+}
+
+function cancelLeave(id, actor) {
+  const l = S.leaves.find((x) => x.id === id);
+  if (!l || l.employeeId !== actor.id) throw new UserError("Not found.");
+  if (l.status !== "PENDING" && !(l.status === "APPROVED" && l.startDate > T.todayStr())) throw new UserError("Only pending or not-yet-started approved leave can be cancelled.");
+  audit({ entity: "LeaveRequest", entityId: id, action: "CANCELLED", actor, previousStatus: l.status, newStatus: "CANCELLED" });
+  l.status = "CANCELLED";
+  return "Leave cancelled.";
+}
+
+// ---------- roster ----------
+function addAssignment({ date, shiftTypeId, employeeId, category, overrideReason, actor }) {
+  const st = shiftType(shiftTypeId); const e = emp(employeeId);
+  const iv = T.interval(date, st);
+  const problems = conflictsFor(e.id, { date, s: iv.s, e: iv.e });
+  if (category === "IN_CHARGE" && !e.eligibleInCharge) problems.push("Not eligible for Shift In-charge duty");
+  if (category === "WORKING" && !e.eligibleWorking) problems.push("Not eligible for working-level shift duty");
+  if (problems.some((p) => p.startsWith("Overlaps"))) throw new UserError(`Cannot assign: ${problems.join("; ")}. Overlapping shifts are never allowed.`);
+  if (problems.length && !overrideReason.trim()) throw new UserError(`Conflicts: ${problems.join("; ")}. Provide an override justification to proceed.`);
+  const a = { id: uid("a"), date, shiftTypeId, employeeId, category, status: "ACTIVE", s: iv.s, e: iv.e, isReplacement: false, originalEmployeeId: null, overrideReason: problems.length ? overrideReason.trim() : null };
+  S.assignments.push(a);
+  audit({ entity: "ShiftAssignment", entityId: a.id, action: problems.length ? "ASSIGNED_WITH_OVERRIDE" : "ASSIGNED", actor, subjectName: e.name, newStatus: "ACTIVE", remarks: problems.length ? `Override: ${overrideReason}. Conflicts: ${problems.join("; ")}` : null });
+  notify([e.id], { kind: "ROSTER_CHANGED", title: "Shift assigned", body: `You are rostered for ${st.name} shift on ${T.fmtDate(date)}.`, link: "#/roster" });
+  return "Assignment added.";
+}
+
+function cancelAssignment(id, reason, actor) {
+  if (!reason.trim()) throw new UserError("Justification is mandatory for manual roster changes.");
+  const a = S.assignments.find((x) => x.id === id);
+  if (!a || a.status !== "ACTIVE") throw new UserError("Assignment not found or not active.");
+  a.status = "CANCELLED"; a.overrideReason = reason;
+  for (const r of S.requests.filter((x) => x.assignmentId === id && x.status === "PENDING_APPROVAL")) {
+    S.attempts.filter((t) => t.requestId === r.id && t.status === "PENDING").forEach((t) => Object.assign(t, { status: "WITHDRAWN", remarks: "Shift assignment cancelled", decidedAt: Date.now() }));
+    Object.assign(r, { status: "CANCELLED", closedAt: Date.now() });
+  }
+  audit({ entity: "ShiftAssignment", entityId: id, action: "MANUAL_CANCEL", actor, subjectName: emp(a.employeeId).name, previousStatus: "ACTIVE", newStatus: "CANCELLED", remarks: reason });
+  notify([a.employeeId, ...withRole("SHIFT_INCHARGE")], { kind: "ROSTER_CHANGED", title: "Shift assignment removed", body: `${emp(a.employeeId).name}'s ${describe(a)} was removed. Justification: ${reason}`, link: `#/roster?view=day&date=${a.date}` });
+  return "Assignment removed.";
+}
+
+function coverage(from, to) {
+  const out = [];
+  for (let d = from; d <= to; d = T.add(d, 1)) for (const st of S.shiftTypes) {
+    const here = S.assignments.filter((a) => a.date === d && a.shiftTypeId === st.id && a.status === "ACTIVE");
+    const w = here.filter((a) => a.category === "WORKING").length, ic = here.filter((a) => a.category === "IN_CHARGE").length;
+    out.push({ date: d, shift: st, working: w, inCharge: ic, shortWorking: Math.max(0, st.requiredWorking - w), shortInCharge: Math.max(0, st.requiredInCharge - ic) });
+  }
+  return out;
+}
+
+/** Simulates the scheduled job at a future time (demo only). */
+function simulateTimeouts(hoursAhead) {
+  const now = Date.now() + hoursAhead * 3600000; const st = S.settings; let reminded = 0, escalated = 0;
+  for (const t of S.attempts.filter((x) => x.status === "PENDING")) {
+    const since = t.escalatedAt || t.createdAt;
+    if (now - since >= st.approvalEscalationHours * 3600000) {
+      const today = T.todayStr(); const cand = emp(t.candidateId);
+      const del = S.delegations.find((d) => d.departmentId === cand.departmentId && d.startDate <= today && d.endDate >= today && d.delegateId !== t.approverId);
+      const target = del ? del.delegateId : (S.employees.find((e) => e.roles.includes("ADMIN") && e.id !== t.approverId) || {}).id;
+      if (target) {
+        notify([target, t.approverId], { kind: "APPROVAL_ESCALATED", title: "Replacement approval escalated", body: `Approval for ${cand.name} was not actioned within ${st.approvalEscalationHours}h and has been escalated to ${emp(target).name}.`, link: `#/replacement/${t.requestId}` });
+        audit({ entity: "ReplacementRequest", entityId: t.requestId, action: "APPROVAL_ESCALATED", remarks: `${emp(t.approverId).name} → ${emp(target).name}` });
+        Object.assign(t, { approverId: target, escalatedAt: now, reminderSentAt: null }); escalated++; continue;
+      }
+    }
+    if (now - since >= st.approvalReminderHours * 3600000 && !t.reminderSentAt) {
+      t.reminderSentAt = now; reminded++;
+      notify([t.approverId], { kind: "APPROVAL_REMINDER", title: "Reminder: replacement approval pending", body: `${emp(t.candidateId).name} is awaiting your approval.`, link: `#/replacement/${t.requestId}` });
+    }
+  }
+  return `Simulated +${hoursAhead}h: ${reminded} reminder(s), ${escalated} escalation(s).`;
+}
+</script>
+<script>/* UI for the GitHub Pages demo. Hash-routed, renders with template strings. */
+"use strict";
+
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const TONE = { APPROVED: "green", ACTIVE: "green", PENDING: "amber", PENDING_APPROVAL: "amber", REJECTED: "red", EXHAUSTED: "red", CANCELLED: "slate", WITHDRAWN: "slate", REPLACED: "purple" };
+const TONES = { green: "bg-green-100 text-green-800", red: "bg-red-100 text-red-800", amber: "bg-amber-100 text-amber-800", blue: "bg-blue-100 text-blue-800", slate: "bg-slate-100 text-slate-700", purple: "bg-purple-100 text-purple-800" };
+const badge = (s, tone) => `<span class="inline-block rounded px-1.5 py-0.5 text-xs font-medium ${TONES[tone || TONE[s] || "slate"]}">${esc(String(s).replace(/_/g, " "))}</span>`;
+const catLabel = (c) => (c === "IN_CHARGE" ? "Shift In-charge" : "Working level");
+const empty = (t) => `<p class="py-6 text-center text-sm text-slate-400">${esc(t)}</p>`;
+const header = (title, sub = "", actions = "") => `<div class="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h1 class="page-title">${esc(title)}</h1>${sub ? `<p class="muted">${esc(sub)}</p>` : ""}</div><div class="flex gap-2">${actions}</div></div>`;
+const stat = (label, v, tone = "text-slate-800", href = "") => `<a ${href ? `href="${href}"` : ""} class="block"><div class="card h-full"><div class="text-3xl font-bold ${tone}">${v}</div><div class="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">${esc(label)}</div></div></a>`;
+const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? "selected" : ""}>${esc(l)}</option>`;
+const COLORS = ["bg-amber-100 text-amber-900", "bg-sky-100 text-sky-900", "bg-indigo-200 text-indigo-900"];
+
+let flash = null;
+const me = () => emp(S.currentUserId);
+
+function route() {
+  const [path, qs] = (location.hash.slice(1) || "/").split("?");
+  return { path, q: Object.fromEntries(new URLSearchParams(qs || "")) };
+}
+
+function render() {
+  const root = document.getElementById("root");
+  if (!S.currentUserId || !me()) { root.innerHTML = loginView(); return; }
+  const { path, q } = route();
+  const u = me();
+  let body;
+  try {
+    if (path === "/") body = dashboard(u);
+    else if (path === "/roster") body = rosterView(u, q);
+    else if (path === "/leave") body = leaveView(u);
+    else if (path === "/availability") body = availabilityView(u);
+    else if (path === "/replacements") body = replacementsView(u, q);
+    else if (path.startsWith("/replacement/")) body = replacementDetail(u, path.split("/")[2]);
+    else if (path === "/approvals") body = approvalsView(u);
+    else if (path === "/notifications") body = notificationsView(u);
+    else if (path === "/reports" && hasRole(u, "HOD", "SHIFT_INCHARGE")) body = reportsView(q);
+    else if (path === "/admin/employees" && hasRole(u, "ADMIN")) body = employeesView();
+    else if (path === "/admin/settings" && hasRole(u, "ADMIN")) body = settingsView();
+    else if (path === "/admin/audit" && hasRole(u, "ADMIN")) body = auditView(q);
+    else body = header("Not found or not authorised") + `<a class="link" href="#/">Back to dashboard</a>`;
+  } catch (e) { console.error(e); body = `<div class="card text-red-700">Error: ${esc(e.message)}</div>`; }
+  const f = flash; flash = null;
+  root.innerHTML = shell(u, (f ? `<div class="mb-4 rounded-md border px-3 py-2 text-sm ${f.error ? "border-red-200 bg-red-50 text-red-800" : "border-green-200 bg-green-50 text-green-800"}">${esc(f.msg)}</div>` : "") + body);
+  window.scrollTo(0, 0);
+}
+
+function shell(u, content) {
+  const unread = S.notifications.filter((n) => n.userId === u.id && !n.read).length;
+  const pend = S.leaves.filter((l) => l.approverId === u.id && l.status === "PENDING").length + S.attempts.filter((t) => t.approverId === u.id && t.status === "PENDING").length;
+  const nav = [["#/", "Dashboard", true], ["#/roster", "Shift roster", true], ["#/leave", "My leave", true], ["#/availability", "My availability", true], ["#/replacements", "Replacements", true], ["#/approvals", "Approvals", hasRole(u, "HOD") || pend > 0, pend], ["#/reports", "Reports", hasRole(u, "HOD", "SHIFT_INCHARGE")], ["#/notifications", "Notifications", true, unread]];
+  const admin = [["#/admin/employees", "Employees & eligibility"], ["#/admin/settings", "Rules & settings"], ["#/admin/audit", "Audit trail"]];
+  const link = (h, l, c) => `<li><a href="${h}" class="flex items-center justify-between rounded px-3 py-1.5 hover:bg-white/10">${esc(l)}${c ? `<span class="rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-slate-900">${c}</span>` : ""}</a></li>`;
+  return `<div class="flex min-h-screen">
+  <nav class="w-60 shrink-0 bg-brand-900 text-slate-200">
+    <div class="border-b border-white/10 px-4 py-4"><div class="text-[10px] font-semibold uppercase tracking-widest text-blue-300">WRLDC · Demo</div><div class="font-semibold text-white">Regional Shift Roster</div></div>
+    <ul class="space-y-0.5 p-2 text-sm">${nav.filter((n) => n[2]).map((n) => link(n[0], n[1], n[3])).join("")}</ul>
+    ${u.roles.includes("ADMIN") ? `<div class="px-5 pt-3 text-[10px] font-semibold uppercase tracking-widest text-blue-300">Administration</div><ul class="space-y-0.5 p-2 text-sm">${admin.map((a) => link(a[0], a[1])).join("")}</ul>` : ""}
+    <div class="px-5 pt-6 text-xs text-blue-200/70">Browser-only demo: data is stored in this browser.<br><button data-act="reset" class="mt-2 underline">Reset demo data</button></div>
+  </nav>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-2.5">
+      <div class="text-sm text-slate-500">${esc(dept(u.departmentId).name)}</div>
+      <div class="flex items-center gap-3 text-sm">
+        <label class="text-xs text-slate-500">Acting as</label>
+        <select data-act="switch" class="input w-72">${S.employees.map((e) => opt(e.id, `${e.name} — ${e.roles.filter((r) => r !== "EMPLOYEE").join(", ").replace(/_/g, " ") || "Employee"}`, e.id === u.id)).join("")}</select>
+        <button data-act="logout" class="btn-secondary btn-sm">Sign out</button>
+      </div>
+    </header>
+    <main class="flex-1 p-6">${content}</main>
+  </div></div>`;
+}
+
+function loginView() {
+  const pick = [["e1", "Administrator"], ["e2", "HoD — System Operation"], ["e3", "HoD — Market Operation"], ["e7", "Shift In-charge (Team A)"], ["e8", "Employee — Amit Shah (shift engineer)"]];
+  return `<div class="flex min-h-screen items-center justify-center p-4"><div class="w-full max-w-md">
+    <div class="mb-6 text-center"><div class="text-xs font-semibold uppercase tracking-widest text-brand-600">WRLDC</div><h1 class="mt-1 text-2xl font-bold">Regional Shift Roster</h1><p class="muted">Leave &amp; shift replacement management — interactive demo</p></div>
+    <div class="card space-y-2"><div class="card-title">Sign in as a demo user</div>
+      ${pick.map(([id, l]) => `<button data-act="login" data-id="${id}" class="btn-secondary w-full justify-between"><span>${esc(l)}</span><span class="text-xs text-slate-400">${esc(emp(id).name)}</span></button>`).join("")}
+      <p class="pt-2 text-xs text-slate-500">You can switch user at any time from the top bar — e.g. raise a request as an employee, then approve it as the HoD. This demo runs entirely in your browser; the production app (Next.js + PostgreSQL) is in the repository.</p>
+    </div></div></div>`;
+}
+
+// ---------- dashboard ----------
+function dashboard(u) {
+  const today = T.todayStr(); const now = Date.now(); const iv = T.dayRange(today, today);
+  const active = S.employees.filter((e) => e.active);
+  const onLeave = S.leaves.filter((l) => l.status === "APPROVED" && l.startDate <= today && l.endDate >= today);
+  const away = new Set([...onLeave.map((l) => l.employeeId), ...S.unavail.filter((x) => T.overlaps(x.s, x.e, iv.s, iv.e)).map((x) => x.employeeId)]);
+  const pending = S.leaves.filter((l) => l.status === "PENDING").length + S.attempts.filter((t) => t.status === "PENDING").length;
+  const approved = S.requests.filter((r) => r.status === "APPROVED").length;
+  const exhausted = S.requests.filter((r) => r.status === "EXHAUSTED" && S.assignments.find((a) => a.id === r.assignmentId).e > now);
+  const ref = T.dayRange(S.settings.referenceStartDate, S.settings.referenceStartDate).s;
+  const duties = S.assignments.filter((a) => a.isReplacement && a.status === "ACTIVE" && a.s >= ref && a.e <= now);
+  const dc = S.depts.map((d) => ({ name: d.name, n: duties.filter((a) => emp(a.employeeId).departmentId === d.id).length }));
+  const max = Math.max(1, ...dc.map((d) => d.n));
+  const mine = S.assignments.filter((a) => a.employeeId === u.id && a.status === "ACTIVE" && a.e > now && a.s < now + 7 * DAY).sort((a, b) => a.s - b.s);
+  const shortages = coverage(today, T.add(today, 6)).filter((c) => c.shortWorking || c.shortInCharge);
+  const open = S.requests.filter((r) => r.status === "PENDING_APPROVAL");
+  const myPend = S.leaves.filter((l) => l.approverId === u.id && l.status === "PENDING").length + S.attempts.filter((t) => t.approverId === u.id && t.status === "PENDING").length;
+  const ops = hasRole(u, "SHIFT_INCHARGE", "HOD");
+  return header("Shift Management Dashboard", `${T.fmtDate(today)} · Replacement history counted from ${T.fmtDate(S.settings.referenceStartDate)}`) +
+    `<div class="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">${stat("Total employees", active.length)}${stat("Employees available", active.length - away.size, "text-green-700")}${stat("On leave today", onLeave.length, "text-amber-600")}${stat("Pending approvals", pending, "text-blue-700", "#/approvals")}${stat("Replacements approved", approved, "text-purple-700", "#/replacements?status=APPROVED")}${stat("Unfilled shifts", exhausted.length, exhausted.length ? "text-red-600" : "text-slate-800", "#/replacements?status=EXHAUSTED")}</div>` +
+    (myPend ? `<div class="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm">You have <b>${myPend}</b> item(s) awaiting your approval. <a class="link" href="#/approvals">Review now →</a></div>` : "") +
+    `<div class="grid gap-4 lg:grid-cols-2">
+      <div class="card"><div class="card-title">My upcoming shifts (7 days)</div>${mine.length ? `<table class="tbl"><tbody>${mine.map((a) => `<tr><td>${T.fmtDate(a.date)}</td><td>${esc(shiftType(a.shiftTypeId).name)}</td><td>${catLabel(a.category)}</td><td>${a.isReplacement ? badge("Replacement", "purple") : ""}</td></tr>`).join("")}</tbody></table>` : empty("No shifts in the next 7 days.")}</div>
+      <div class="card"><div class="card-title">Department-wise replacement duties (completed)</div><div class="space-y-2">${dc.map((d) => `<div class="flex items-center gap-2 text-sm"><div class="w-44 shrink-0 truncate">${esc(d.name)}</div><div class="h-4 flex-1 rounded bg-slate-100"><div class="h-4 rounded bg-brand-600" style="width:${(d.n / max) * 100}%"></div></div><div class="w-8 text-right font-medium">${d.n}</div></div>`).join("")}</div></div>
+      ${ops ? `<div class="card"><div class="card-title">Staffing shortages — next 7 days</div>${shortages.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Shift</th><th>In-charge</th><th>Working</th></tr></thead><tbody>${shortages.slice(0, 15).map((c) => `<tr><td><a class="link" href="#/roster?view=day&date=${c.date}">${T.fmtDate(c.date)}</a></td><td>${esc(c.shift.name)}</td><td class="${c.shortInCharge ? "font-semibold text-red-600" : ""}">${c.inCharge}/${c.shift.requiredInCharge}</td><td class="${c.shortWorking ? "font-semibold text-red-600" : ""}">${c.working}/${c.shift.requiredWorking}</td></tr>`).join("")}</tbody></table>` : empty("All shifts fully staffed.")}</div>
+      <div class="card"><div class="card-title">Replacements in progress</div>${open.length ? `<table class="tbl"><thead><tr><th>Shift</th><th>Original</th><th>Proposed</th><th>With</th></tr></thead><tbody>${open.map((r) => { const a = S.assignments.find((x) => x.id === r.assignmentId); const t = S.attempts.find((x) => x.requestId === r.id && x.status === "PENDING"); return `<tr><td><a class="link" href="#/replacement/${r.id}">${T.fmtDate(a.date)} ${shiftType(a.shiftTypeId).code}</a></td><td>${esc(emp(a.employeeId).name)}</td><td>${t ? esc(emp(t.candidateId).name) : "—"}</td><td>${t ? esc(emp(t.approverId).name) : "—"}</td></tr>`; }).join("")}</tbody></table>` : empty("No open replacement requests.")}</div>` : ""}
+    </div>`;
+}
+
+// ---------- roster ----------
+function rosterView(u, q) {
+  const view = ["day", "week", "month"].includes(q.view) ? q.view : "week";
+  const anchor = q.date || T.todayStr();
+  let from, to, prev, next;
+  if (view === "day") { from = to = anchor; prev = T.add(anchor, -1); next = T.add(anchor, 1); }
+  else if (view === "week") { from = T.add(anchor, -((T.dow(anchor) + 6) % 7)); to = T.add(from, 6); prev = T.add(from, -7); next = T.add(from, 7); }
+  else { from = anchor.slice(0, 8) + "01"; const d = new Date(from + "T00:00:00Z"); to = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10); prev = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 10); next = T.add(to, 1); }
+  const qs = (o) => "#/roster?" + new URLSearchParams(Object.fromEntries(Object.entries({ view, date: anchor, dept: q.dept, mine: q.mine, ...o }).filter(([, v]) => v)));
+  const list = S.assignments.filter((a) => a.date >= from && a.date <= to && ["ACTIVE", "REPLACED"].includes(a.status) && (!q.mine || a.employeeId === u.id) && (!q.dept || emp(a.employeeId).departmentId === q.dept)).sort((a, b) => a.s - b.s || (a.category === "IN_CHARGE" ? -1 : 1));
+  const color = (id) => COLORS[S.shiftTypes.findIndex((s) => s.id === id) % COLORS.length];
+  const title = view === "day" ? T.fmtDate(from) : view === "month" ? new Date(from + "T00:00:00Z").toLocaleString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }) : `${T.fmtDate(from)} – ${T.fmtDate(to)}`;
+  let html = header("Shift roster", title, `<button class="btn-secondary" data-act="csv" data-report="roster" data-from="${from}" data-to="${to}">Excel (CSV)</button><button class="btn-secondary" onclick="window.print()">Print / PDF</button>`) +
+    `<div class="no-print mb-4 flex flex-wrap items-end gap-2"><div class="flex overflow-hidden rounded-md border border-slate-300 bg-white text-sm">${["day", "week", "month"].map((v) => `<a href="${qs({ view: v })}" class="px-3 py-1.5 capitalize ${v === view ? "bg-brand-600 text-white" : "hover:bg-slate-50"}">${v}</a>`).join("")}</div>
+     <a class="btn-secondary" href="${qs({ date: prev })}">‹</a><a class="btn-secondary" href="${qs({ date: T.todayStr() })}">Today</a><a class="btn-secondary" href="${qs({ date: next })}">›</a>
+     <select class="input w-56" data-act="nav" data-base="${esc(qs({ dept: "" }))}" data-param="dept"><option value="">All departments</option>${S.depts.map((d) => opt(d.id, d.name, q.dept === d.id)).join("")}</select>
+     <a class="btn-secondary" href="${qs({ mine: q.mine ? "" : "1" })}">${q.mine ? "Show everyone" : "Only my shifts"}</a></div>
+     <div class="mb-3 flex flex-wrap gap-3 text-xs text-slate-600">${S.shiftTypes.map((s) => `<span class="rounded px-1.5 py-0.5 ${color(s.id)}">${s.code} = ${esc(s.name)} ${s.startTime}–${s.endTime}</span>`).join("")}<span><b>Bold</b> = Shift In-charge</span><span class="rounded bg-purple-100 px-1.5 text-purple-800">◆ replacement duty</span><span class="line-through">struck</span> = original (replaced)</div>`;
+  if (view === "day") {
+    const canEdit = hasRole(u, "SHIFT_INCHARGE");
+    html += S.shiftTypes.map((st) => {
+      const here = list.filter((a) => a.shiftTypeId === st.id); const act = here.filter((a) => a.status === "ACTIVE");
+      const ic = act.filter((a) => a.category === "IN_CHARGE").length, w = act.filter((a) => a.category === "WORKING").length;
+      return `<div class="card mb-4"><div class="mb-2 flex justify-between"><div class="font-semibold"><span class="mr-2 rounded px-1.5 ${color(st.id)}">${st.code}</span>${esc(st.name)} shift · ${st.startTime}–${st.endTime}</div><div class="text-sm">In-charge <b class="${ic < st.requiredInCharge ? "text-red-600" : "text-green-700"}">${ic}/${st.requiredInCharge}</b> · Working <b class="${w < st.requiredWorking ? "text-red-600" : "text-green-700"}">${w}/${st.requiredWorking}</b></div></div>
+        ${here.length ? `<table class="tbl"><thead><tr><th>Employee</th><th>Dept</th><th>Category</th><th>Status</th><th class="no-print">Actions</th></tr></thead><tbody>${here.map((a) => { const e = emp(a.employeeId); const openReq = S.requests.find((r) => r.assignmentId === a.id && r.status === "PENDING_APPROVAL"); const future = a.status === "ACTIVE" && a.s > Date.now();
+          return `<tr class="${a.status === "REPLACED" ? "text-slate-400" : ""}"><td class="${a.status === "REPLACED" ? "line-through" : a.category === "IN_CHARGE" ? "font-semibold" : ""}">${esc(e.name)} <span class="text-xs text-slate-400">${e.empCode}</span>${a.isReplacement ? `<div class="text-xs text-purple-700">◆ replacing ${esc(emp(a.originalEmployeeId).name)}</div>` : ""}${a.overrideReason ? `<div class="text-xs text-amber-700">Override: ${esc(a.overrideReason)}</div>` : ""}</td><td>${dept(e.departmentId).code}</td><td>${catLabel(a.category)}</td><td>${badge(a.status)} ${openReq ? `<a class="link text-xs" href="#/replacement/${openReq.id}">replacement in progress</a>` : ""}</td>
+          <td class="no-print">${future && a.employeeId === u.id && !openReq ? `<form data-form="requestReplacement" class="flex gap-1"><input type="hidden" name="assignmentId" value="${a.id}"><input class="input" name="reason" placeholder="Reason" required><button class="btn btn-sm">Request replacement</button></form>` : ""}${future && canEdit ? `<form data-form="cancelAssignment" class="mt-1 flex gap-1"><input type="hidden" name="id" value="${a.id}"><input class="input" name="reason" placeholder="Justification" required><button class="btn-danger btn-sm">Remove</button></form>` : ""}</td></tr>`; }).join("")}</tbody></table>` : empty("Nobody rostered.")}
+        ${canEdit ? `<form data-form="addAssignment" class="no-print mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3"><input type="hidden" name="date" value="${from}"><input type="hidden" name="shiftTypeId" value="${st.id}"><div><label class="label">Add employee</label><select name="employeeId" class="input w-56">${S.employees.filter((e) => e.active).map((e) => opt(e.id, `${e.name} (${dept(e.departmentId).code})`)).join("")}</select></div><div><label class="label">As</label><select name="category" class="input w-40"><option value="WORKING">Working level</option><option value="IN_CHARGE">Shift In-charge</option></select></div><div class="flex-1"><label class="label">Override justification (only if conflicts)</label><input class="input" name="overrideReason"></div><button class="btn">Add</button></form>` : ""}</div>`;
+    }).join("");
+    return html;
+  }
+  const days = []; for (let d = from; d <= to; d = T.add(d, 1)) days.push(d);
+  const people = [...new Set(list.map((a) => a.employeeId))].map(emp).sort((a, b) => dept(a.departmentId).code.localeCompare(dept(b.departmentId).code) || a.name.localeCompare(b.name));
+  if (!people.length) return html + `<div class="card">${empty("No assignments in this period.")}</div>`;
+  const cov = coverage(from, to); const today = T.todayStr(); const hol = Object.fromEntries(S.holidays.map((h) => [h.date, h.name]));
+  html += `<div class="card overflow-x-auto p-0"><table class="min-w-full border-collapse text-xs"><thead><tr><th class="sticky left-0 z-10 border-b border-r border-slate-200 bg-slate-50 px-2 py-1 text-left">Employee</th>${days.map((d) => `<th title="${esc(hol[d] || "")}" class="border-b border-slate-200 px-1 py-1 text-center font-medium ${d === today ? "bg-brand-100" : hol[d] ? "bg-rose-50" : [0, 6].includes(T.dow(d)) ? "bg-slate-100" : "bg-slate-50"}"><a href="#/roster?view=day&date=${d}" class="hover:underline"><div>${T.WEEKDAYS[T.dow(d)].slice(0, 2)}</div><div>${Number(d.slice(8))}</div></a></th>`).join("")}</tr></thead><tbody>` +
+    people.map((e) => `<tr class="${e.id === u.id ? "bg-yellow-50" : ""}"><td class="sticky left-0 z-10 whitespace-nowrap border-r border-b border-slate-100 bg-white px-2 py-1">${esc(e.name)} <span class="text-slate-400">${dept(e.departmentId).code}</span></td>${days.map((d) => `<td class="border-b border-slate-100 px-0.5 py-0.5 text-center">${list.filter((a) => a.employeeId === e.id && a.date === d).map((a) => `<div title="${esc(shiftType(a.shiftTypeId).name + " · " + catLabel(a.category) + (a.isReplacement ? " · replacing " + emp(a.originalEmployeeId).name : "") + (a.status === "REPLACED" ? " · REPLACED" : ""))}" class="rounded px-1 ${a.status === "REPLACED" ? "text-slate-400 line-through" : a.isReplacement ? "bg-purple-200 text-purple-900" : color(a.shiftTypeId)} ${a.category === "IN_CHARGE" ? "font-bold" : ""}">${a.isReplacement ? "◆" : ""}${shiftType(a.shiftTypeId).code}</div>`).join("")}</td>`).join("")}</tr>`).join("") +
+    S.shiftTypes.map((st) => `<tr class="bg-slate-50"><td class="sticky left-0 z-10 border-r border-slate-200 bg-slate-50 px-2 py-1 font-medium">Coverage ${st.code}</td>${days.map((d) => { const c = cov.find((x) => x.shift.id === st.id && x.date === d); const sh = c.shortWorking + c.shortInCharge; return `<td class="px-0.5 text-center ${sh ? "font-bold text-red-600" : "text-green-700"}">${sh ? "-" + sh : "✓"}</td>`; }).join("")}</tr>`).join("") + `</tbody></table></div>`;
+  return html;
+}
+
+// ---------- leave / availability ----------
+function leaveView(u) {
+  const rows = S.leaves.filter((l) => l.employeeId === u.id).sort((a, b) => b.createdAt - a.createdAt); const today = T.todayStr();
+  return header("My leave", "Applications are forwarded automatically to your HoD (or their delegate).") +
+    `<form data-form="applyLeave" class="card mb-6 grid gap-3 md:grid-cols-5"><div><label class="label">Leave type</label><select class="input" name="leaveType">${LEAVE_TYPES.map((t) => opt(t, t)).join("")}</select></div><div><label class="label">From</label><input class="input" type="date" name="from" min="${today}" required></div><div><label class="label">To</label><input class="input" type="date" name="to" min="${today}" required></div><div class="md:col-span-2"><label class="label">Reason</label><input class="input" name="reason" required></div><div class="flex items-center gap-3 md:col-span-5"><button class="btn">Apply for leave</button><span class="muted">If approved, replacements for your rostered shifts in this period are initiated automatically.</span></div></form>
+    <div class="card"><div class="card-title">Application history</div>${rows.length ? `<table class="tbl"><thead><tr><th>Applied</th><th>Type</th><th>Period</th><th>Reason</th><th>Status</th><th>Approver</th><th>Remarks</th><th>Replacements</th><th></th></tr></thead><tbody>${rows.map((l) => { const reps = S.requests.filter((r) => r.leaveId === l.id); return `<tr><td>${T.fmtDT(l.createdAt)}</td><td>${esc(l.leaveType)}</td><td>${T.fmtDate(l.startDate)} – ${T.fmtDate(l.endDate)}</td><td>${esc(l.reason)}</td><td>${badge(l.status)}</td><td>${l.approverId ? esc(emp(l.approverId).name) : "—"}</td><td>${esc(l.remarks || "")}</td><td>${reps.length ? `${reps.filter((r) => r.status === "APPROVED").length}/${reps.length} filled` : "—"}</td><td>${l.status === "PENDING" || (l.status === "APPROVED" && l.startDate > today) ? `<button class="btn-secondary btn-sm" data-act="cancelLeave" data-id="${l.id}">Cancel</button>` : ""}</td></tr>`; }).join("")}</tbody></table>` : empty("No leave applications yet.")}</div>`;
+}
+
+function availabilityView(u) {
+  const rows = S.unavail.filter((x) => x.employeeId === u.id).sort((a, b) => a.s - b.s);
+  return header("My availability", "Periods you cannot be considered for replacement duty. Leave and rostered shifts are accounted for automatically.") +
+    `<div class="card mb-4 text-sm"><b>Eligibility:</b> ${[u.eligibleInCharge && "Shift In-charge (Category II)", u.eligibleWorking && "Working level (Category I)"].filter(Boolean).join(" and ") || "Not in the replacement pool"} · <b>Weekly off:</b> ${u.weeklyOff == null ? "Rotational" : T.WEEKDAYS[u.weeklyOff]}</div>
+    <form data-form="addUnavail" class="card mb-6 grid gap-3 md:grid-cols-5"><div><label class="label">Type</label><select class="input" name="type">${Object.entries(UNAV_LABEL).map(([k, v]) => opt(k, v)).join("")}</select></div><div><label class="label">From (IST)</label><input class="input" type="datetime-local" name="start" required></div><div><label class="label">To (IST)</label><input class="input" type="datetime-local" name="end" required></div><div class="md:col-span-2"><label class="label">Note</label><input class="input" name="note"></div><div class="md:col-span-5"><button class="btn">Add unavailability</button></div></form>
+    <div class="card">${rows.length ? `<table class="tbl"><thead><tr><th>Type</th><th>From</th><th>To</th><th>Note</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${UNAV_LABEL[r.type]}</td><td>${T.fmtDT(r.s)}</td><td>${T.fmtDT(r.e)}</td><td>${esc(r.note || "")}</td><td><button class="btn-secondary btn-sm" data-act="delUnavail" data-id="${r.id}">Remove</button></td></tr>`).join("")}</tbody></table>` : empty("No unavailability recorded.")}</div>`;
+}
+
+// ---------- replacements ----------
+function replacementsView(u, q) {
+  const seeAll = hasRole(u, "HOD", "SHIFT_INCHARGE");
+  const rows = S.requests.filter((r) => (!q.status || r.status === q.status) && (seeAll || r.requestedById === u.id || S.attempts.some((t) => t.requestId === r.id && (t.candidateId === u.id || t.approverId === u.id)))).sort((a, b) => b.createdAt - a.createdAt);
+  const mine = S.assignments.filter((a) => a.employeeId === u.id && a.status === "ACTIVE" && a.s > Date.now() && !S.requests.some((r) => r.assignmentId === a.id && r.status === "PENDING_APPROVAL")).sort((a, b) => a.s - b.s).slice(0, 40);
+  return header("Shift replacements", "The system proposes the most suitable eligible and available employee; on HoD rejection the next in priority is proposed automatically.") +
+    (mine.length ? `<form data-form="requestReplacement" class="card mb-6 flex flex-wrap items-end gap-2"><div class="w-full text-sm font-semibold">Request a replacement for one of my shifts</div><div><label class="label">Shift</label><select name="assignmentId" class="input w-96">${mine.map((a) => opt(a.id, `${T.fmtDate(a.date)} · ${shiftType(a.shiftTypeId).name} (${shiftType(a.shiftTypeId).startTime}–${shiftType(a.shiftTypeId).endTime}) · ${catLabel(a.category)}`)).join("")}</select></div><div class="flex-1"><label class="label">Reason</label><input class="input" name="reason" required></div><button class="btn">Request replacement</button></form>` : "") +
+    `<div class="mb-3 flex flex-wrap gap-1 text-sm">${[["", "All"], ["PENDING_APPROVAL", "Pending approval"], ["APPROVED", "Approved"], ["EXHAUSTED", "Exhausted"], ["CANCELLED", "Cancelled"]].map(([s, l]) => `<a href="#/replacements${s ? "?status=" + s : ""}" class="rounded px-2 py-1 ${(q.status || "") === s ? "bg-brand-600 text-white" : "bg-white"}">${l}</a>`).join("")}</div>
+    <div class="card">${rows.length ? `<table class="tbl"><thead><tr><th>Shift</th><th>Category</th><th>Original</th><th>Reason</th><th>Status</th><th>Current / final</th><th>Iterations</th><th>Raised</th></tr></thead><tbody>${rows.map((r) => { const a = S.assignments.find((x) => x.id === r.assignmentId); const atts = S.attempts.filter((t) => t.requestId === r.id); const cur = r.resultAssignmentId ? emp(S.assignments.find((x) => x.id === r.resultAssignmentId).employeeId).name : r.status === "PENDING_APPROVAL" && atts.length ? emp(atts[atts.length - 1].candidateId).name : "—"; return `<tr><td><a class="link" href="#/replacement/${r.id}">${T.fmtDate(a.date)} · ${esc(shiftType(a.shiftTypeId).name)}</a></td><td>${catLabel(r.category)}</td><td>${esc(emp(a.employeeId).name)}</td><td class="max-w-56 truncate">${esc(r.reason)}</td><td>${badge(r.status)}</td><td>${esc(cur)}</td><td class="text-center">${atts.length}</td><td>${T.fmtDT(r.createdAt)}</td></tr>`; }).join("")}</tbody></table>` : empty("No replacement requests.")}</div>`;
+}
+
+function replacementDetail(u, id) {
+  const r = S.requests.find((x) => x.id === id); if (!r) return header("Request not found");
+  const a = S.assignments.find((x) => x.id === r.assignmentId); const st = shiftType(a.shiftTypeId); const orig = emp(a.employeeId);
+  const atts = S.attempts.filter((t) => t.requestId === r.id).sort((x, y) => x.iteration - y.iteration);
+  const pending = atts.find((t) => t.status === "PENDING"); const canDecide = pending && (pending.approverId === u.id || u.roles.includes("ADMIN"));
+  const latest = [...atts].reverse().find((t) => t.snapshot); const snap = r.status === "EXHAUSTED" && r.finalSnapshot ? r.finalSnapshot : latest && latest.snapshot;
+  const logs = S.audit.filter((l) => l.entityId === r.id || l.entityId === a.id);
+  return header(`Replacement · ${st.name} shift, ${T.fmtDate(a.date)}`, `${st.startTime}–${st.endTime} IST · ${catLabel(r.category)} · Original: ${orig.name} (${dept(orig.departmentId).code})`, badge(r.status)) +
+    `<div class="grid gap-4 lg:grid-cols-3"><div class="card lg:col-span-2"><div class="card-title">Approval iterations</div>
+      ${atts.length ? `<table class="tbl"><thead><tr><th>#</th><th>Proposed employee</th><th>Approving authority</th><th>Status</th><th>Remarks</th><th>Proposed / decided</th></tr></thead><tbody>${atts.map((t) => `<tr><td>${t.iteration}</td><td>${esc(emp(t.candidateId).name)} <span class="text-xs text-slate-400">${dept(emp(t.candidateId).departmentId).code}</span></td><td>${esc(emp(t.approverId).name)}${t.escalatedAt ? `<div class="text-xs text-amber-700">escalated</div>` : ""}</td><td>${badge(t.status)}</td><td>${esc(t.remarks || "")}</td><td class="text-xs">${T.fmtDT(t.createdAt)}<br>${T.fmtDT(t.decidedAt)}</td></tr>`).join("")}</tbody></table>` : empty("No candidate has been proposed.")}
+      ${pending && !canDecide ? `<p class="mt-3 text-sm text-slate-600">Awaiting decision by <b>${esc(emp(pending.approverId).name)}</b>. <button class="link" data-act="login" data-id="${pending.approverId}">Switch to that user to decide →</button></p>` : ""}
+      ${canDecide ? `<form data-form="decideAttempt" class="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3"><input type="hidden" name="id" value="${pending.id}"><div class="mb-2 text-sm">Approve <b>${esc(emp(pending.candidateId).name)}</b> to perform this shift in place of <b>${esc(orig.name)}</b>?</div><textarea class="input mb-2" name="remarks" rows="2" placeholder="Remarks (mandatory for rejection)"></textarea><div class="flex gap-2"><button class="btn" value="approve">Approve</button><button class="btn-danger" value="reject">Reject &amp; propose next</button></div></form>` : ""}
+      ${r.status === "APPROVED" ? `<div class="mt-4 rounded-md border border-green-300 bg-green-50 p-3 text-sm">Roster revised: <b>${esc(emp(S.assignments.find((x) => x.id === r.resultAssignmentId).employeeId).name)}</b> performs this shift.</div>` : ""}
+      ${r.status === "EXHAUSTED" ? `<div class="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm">All eligible alternatives are exhausted. The shift is unfilled — arrange cover manually.</div>` : ""}
+      ${r.status === "PENDING_APPROVAL" && (r.requestedById === u.id || hasRole(u, "SHIFT_INCHARGE")) ? `<form data-form="cancelRequest" class="mt-3 flex gap-2"><input type="hidden" name="id" value="${r.id}"><input class="input" name="remarks" placeholder="Reason for cancelling" required><button class="btn-secondary">Cancel request</button></form>` : ""}
+    </div><div class="card"><div class="card-title">Request</div><dl class="space-y-1 text-sm"><div><span class="text-slate-500">Requested by:</span> ${esc(emp(r.requestedById).name)}</div><div><span class="text-slate-500">Reason:</span> ${esc(r.reason)}</div><div><span class="text-slate-500">Raised:</span> ${T.fmtDT(r.createdAt)}</div>${r.closedAt ? `<div><span class="text-slate-500">Closed:</span> ${T.fmtDT(r.closedAt)}</div>` : ""}</dl></div></div>` +
+    (snap ? `<div class="mt-4 grid gap-4 lg:grid-cols-2"><div class="card"><div class="card-title">Priority list — ${r.status === "EXHAUSTED" ? "final search" : "iteration " + latest.iteration}</div><p class="mb-2 text-xs text-slate-500">Rules: ${snap.rules.map((x) => PRIORITY_RULES[x]).join(" → ")} → employee code. Previously rejected employees excluded.</p>${snap.ranked.length ? `<table class="tbl"><thead><tr><th>Rank</th><th>Employee</th><th>Dept</th><th class="text-center">Duties</th><th>Last duty</th></tr></thead><tbody>${snap.ranked.map((c) => `<tr class="${latest && c.id === latest.candidateId && r.status !== "EXHAUSTED" ? "bg-amber-50 font-medium" : ""}"><td>${c.rank}</td><td>${esc(c.name)}</td><td>${esc(c.department)}</td><td class="text-center">${c.dutyCount}</td><td>${c.lastDutyAt ? T.fmtDT(c.lastDutyAt) : "Never"}</td></tr>`).join("")}</tbody></table>` : empty("No eligible employee was available.")}</div>
+      <div class="card"><div class="card-title">Eligible but unavailable</div>${snap.unavailable.length ? `<table class="tbl"><tbody>${snap.unavailable.map((c) => `<tr><td class="whitespace-nowrap">${esc(c.name)} <span class="text-xs text-slate-400">${esc(c.department)}</span></td><td class="text-xs text-slate-600">${esc(c.reasons.join("; "))}</td></tr>`).join("")}</tbody></table>` : empty("None.")}</div></div>` : "") +
+    `<div class="card mt-4"><div class="card-title">Audit trail</div><table class="tbl"><thead><tr><th>When</th><th>Action</th><th>By</th><th>Employee</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${logs.map((l) => `<tr><td class="whitespace-nowrap">${T.fmtDT(l.at)}</td><td>${l.action}</td><td>${esc(l.actorName)}</td><td>${esc(l.subjectName || "")}</td><td class="text-xs">${l.previousStatus || ""}${l.previousStatus || l.newStatus ? " → " : ""}${l.newStatus || ""}</td><td>${esc(l.remarks || "")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function approvalsView(u) {
+  const atts = S.attempts.filter((t) => t.status === "PENDING" && t.approverId === u.id);
+  const leaves = S.leaves.filter((l) => l.status === "PENDING" && l.approverId === u.id);
+  return header("Pending approvals", "Items awaiting your decision (as HoD or delegate).", hasRole(u, "ADMIN") ? `<button class="btn-secondary" data-act="simulate">Simulate +13h (reminders &amp; escalation)</button>` : "") +
+    `<div class="card mb-6"><div class="card-title">Shift replacement proposals (${atts.length})</div>${atts.length ? atts.map((t) => { const r = S.requests.find((x) => x.id === t.requestId); const a = S.assignments.find((x) => x.id === r.assignmentId); const c = emp(t.candidateId); return `<form data-form="decideAttempt" class="grid gap-2 border-b border-slate-100 py-3 md:grid-cols-12 md:items-center"><input type="hidden" name="id" value="${t.id}"><div class="text-sm md:col-span-5"><a class="link font-medium" href="#/replacement/${r.id}">${esc(shiftType(a.shiftTypeId).name)} shift · ${T.fmtDate(a.date)}</a><div class="text-slate-600">${catLabel(a.category)} · replacing ${esc(emp(a.employeeId).name)}</div><div>Proposed: <b>${esc(c.name)}</b> (${dept(c.departmentId).code}) · iteration ${t.iteration}</div></div><input class="input md:col-span-4" name="remarks" placeholder="Remarks (mandatory to reject)"><div class="flex gap-2 md:col-span-3"><button class="btn" value="approve">Approve</button><button class="btn-danger" value="reject">Reject</button></div></form>`; }).join("") : empty("No pending replacement approvals.")}</div>
+    <div class="card"><div class="card-title">Leave applications (${leaves.length})</div>${leaves.length ? leaves.map((l) => { const e = emp(l.employeeId); const n = S.assignments.filter((a) => a.employeeId === l.employeeId && a.status === "ACTIVE" && a.date >= l.startDate && a.date <= l.endDate).length; return `<form data-form="decideLeave" class="grid gap-2 border-b border-slate-100 py-3 md:grid-cols-12 md:items-center"><input type="hidden" name="id" value="${l.id}"><div class="text-sm md:col-span-5"><div class="font-medium">${esc(e.name)} <span class="text-slate-400">(${dept(e.departmentId).code})</span></div><div>${esc(l.leaveType)}: ${T.fmtDate(l.startDate)} – ${T.fmtDate(l.endDate)}</div><div class="text-slate-600">${esc(l.reason)}</div>${n ? `<div class="text-xs font-medium text-amber-700">${n} rostered shift(s) affected — replacement will start automatically on approval.</div>` : ""}</div><input class="input md:col-span-4" name="remarks" placeholder="Remarks (mandatory to reject)"><div class="flex gap-2 md:col-span-3"><button class="btn" value="approve">Approve</button><button class="btn-danger" value="reject">Reject</button></div></form>`; }).join("") : empty("No pending leave applications.")}</div>`;
+}
+
+function notificationsView(u) {
+  const rows = S.notifications.filter((n) => n.userId === u.id).sort((a, b) => b.at - a.at);
+  const html = header("Notifications", "In production these are also sent by email (Microsoft Graph) and optionally Teams.", `<button class="btn-secondary" data-act="readAll">Mark all read</button>`) +
+    `<div class="card divide-y divide-slate-100 p-0">${rows.length ? rows.map((n) => `<div class="px-4 py-3 ${n.read ? "" : "bg-blue-50/60"}"><div class="flex justify-between gap-4"><div class="font-medium">${n.read ? "" : `<span class="mr-1 inline-block h-2 w-2 rounded-full bg-brand-600"></span>`}${esc(n.title)}</div><div class="shrink-0 text-xs text-slate-400">${T.fmtDT(n.at)}</div></div><div class="text-sm text-slate-600">${esc(n.body)}</div>${n.link ? `<a href="${n.link}" class="link text-xs">Open →</a>` : ""}</div>`).join("") : empty("No notifications.")}</div>`;
+  return html;
+}
+
+// ---------- reports ----------
+const REPORTS = {
+  "duty-ledger": ["Employee-wise replacement duty ledger", () => {
+    const ref = T.dayRange(S.settings.referenceStartDate, S.settings.referenceStartDate).s; const now = Date.now();
+    const rows = S.employees.filter((e) => e.active && (e.eligibleWorking || e.eligibleInCharge)).map((e) => { const d = S.assignments.filter((a) => a.employeeId === e.id && a.isReplacement && a.status === "ACTIVE" && a.s >= ref); const done = d.filter((a) => a.e <= now); return { e, done: done.length, up: d.length - done.length, last: done.reduce((m, a) => Math.max(m, a.e), 0) || null }; })
+      .sort((a, b) => a.done - b.done || (a.last || 0) - (b.last || 0) || a.e.empCode.localeCompare(b.e.empCode));
+    return { cols: ["Order", "Code", "Employee", "Department", "Eligibility", "Completed", "Upcoming", "Last duty"], rows: rows.map((x, i) => [i + 1, x.e.empCode, x.e.name, dept(x.e.departmentId).name, [x.e.eligibleInCharge && "In-charge", x.e.eligibleWorking && "Working"].filter(Boolean).join(", "), x.done, x.up, x.last ? T.fmtDT(x.last) : "Never"]) };
+  }],
+  "replacement-history": ["Replacement history", () => ({ cols: ["Date", "Shift", "Category", "Replacing employee", "Department", "Original employee", "Status"], rows: S.assignments.filter((a) => a.isReplacement && a.status === "ACTIVE").sort((a, b) => a.s - b.s).map((a) => [a.date, shiftType(a.shiftTypeId).name, catLabel(a.category), emp(a.employeeId).name, dept(emp(a.employeeId).departmentId).name, emp(a.originalEmployeeId).name, a.e <= Date.now() ? "Completed" : "Scheduled"]) })],
+  "leave-history": ["Leave history", () => ({ cols: ["Employee", "Type", "From", "To", "Status", "Approver", "Remarks"], rows: S.leaves.map((l) => [emp(l.employeeId).name, l.leaveType, l.startDate, l.endDate, l.status, l.approverId ? emp(l.approverId).name : "", l.remarks || ""]) })],
+  turnaround: ["Approval turnaround time", () => ({ cols: ["Type", "Employee", "Approver", "Decision", "Submitted", "Decided", "Hours"], rows: [...S.leaves.filter((l) => l.decidedAt).map((l) => ["Leave", emp(l.employeeId).name, emp(l.approverId).name, l.status, T.fmtDT(l.createdAt), T.fmtDT(l.decidedAt), ((l.decidedAt - l.createdAt) / 3600000).toFixed(1)]), ...S.attempts.filter((t) => t.decidedAt && ["APPROVED", "REJECTED"].includes(t.status)).map((t) => ["Replacement", emp(t.candidateId).name, emp(t.approverId).name, t.status, T.fmtDT(t.createdAt), T.fmtDT(t.decidedAt), ((t.decidedAt - t.createdAt) / 3600000).toFixed(1)])] })],
+  rejections: ["Rejection history", () => ({ cols: ["Shift date", "Shift", "Proposed", "Iteration", "Outcome", "By", "Remarks"], rows: S.attempts.filter((t) => ["REJECTED", "WITHDRAWN"].includes(t.status)).map((t) => { const a = S.assignments.find((x) => x.id === S.requests.find((r) => r.id === t.requestId).assignmentId); return [a.date, shiftType(a.shiftTypeId).name, emp(t.candidateId).name, t.iteration, t.status, emp(t.approverId).name, t.remarks || ""]; }) })],
+  coverage: ["Shift coverage (next 14 days)", () => ({ cols: ["Date", "Shift", "In-charge", "Working", "Shortfall"], rows: coverage(T.todayStr(), T.add(T.todayStr(), 13)).map((c) => [c.date, c.shift.name, `${c.inCharge}/${c.shift.requiredInCharge}`, `${c.working}/${c.shift.requiredWorking}`, c.shortWorking + c.shortInCharge]) })],
+};
+function rosterReport(from, to) { return { cols: ["Date", "Shift", "Category", "Employee", "Code", "Department", "Status", "Note"], rows: S.assignments.filter((a) => a.date >= from && a.date <= to && ["ACTIVE", "REPLACED"].includes(a.status)).sort((a, b) => a.s - b.s).map((a) => [a.date, shiftType(a.shiftTypeId).name, catLabel(a.category), emp(a.employeeId).name, emp(a.employeeId).empCode, dept(emp(a.employeeId).departmentId).code, a.status === "REPLACED" ? "Original (replaced)" : a.isReplacement ? "Revised" : "Active", a.isReplacement ? "Replacing " + emp(a.originalEmployeeId).name : ""]) }; }
+
+function reportsView(q) {
+  const key = REPORTS[q.r] ? q.r : "duty-ledger"; const r = REPORTS[key][1]();
+  return header("Reports", REPORTS[key][0], `<button class="btn-secondary" data-act="csv" data-report="${key}">Excel (CSV)</button><button class="btn-secondary" onclick="window.print()">Print / PDF</button>`) +
+    `<div class="no-print mb-4 flex flex-wrap gap-1 text-sm">${Object.entries(REPORTS).map(([k, v]) => `<a href="#/reports?r=${k}" class="rounded px-2 py-1 ${k === key ? "bg-brand-600 text-white" : "bg-white"}">${esc(v[0])}</a>`).join("")}</div>
+    <div class="card overflow-x-auto">${r.rows.length ? `<table class="tbl"><thead><tr>${r.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r.rows.map((row) => `<tr>${row.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : empty("No records.")}</div>
+    <p class="muted mt-2">The production app exports native .xlsx and formatted PDF.</p>`;
+}
+
+function downloadCsv(name, r) {
+  const csv = "﻿" + [r.cols, ...r.rows].map((row) => row.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = name + ".csv"; a.click();
+}
+
+// ---------- admin ----------
+function employeesView() {
+  return header("Employee & eligibility master", "Category I / II eligibility and weekly off are independent of department. Changes apply to the next replacement search.") +
+    `<div class="card overflow-x-auto"><table class="tbl"><thead><tr><th>Code</th><th>Name</th><th>Dept</th><th>Designation</th><th>Roles</th><th>Cat I (working)</th><th>Cat II (in-charge)</th><th>Weekly off</th><th>Active</th></tr></thead><tbody>${S.employees.map((e) => `<tr><td>${e.empCode}</td><td>${esc(e.name)}</td><td>${dept(e.departmentId).code}</td><td>${esc(e.designation)}</td><td class="text-xs">${e.roles.filter((r) => r !== "EMPLOYEE").join(", ")}</td><td><input type="checkbox" data-act="toggle" data-id="${e.id}" data-field="eligibleWorking" ${e.eligibleWorking ? "checked" : ""}></td><td><input type="checkbox" data-act="toggle" data-id="${e.id}" data-field="eligibleInCharge" ${e.eligibleInCharge ? "checked" : ""}></td><td><select class="input" data-act="weeklyOff" data-id="${e.id}"><option value="">Rotational</option>${T.WEEKDAYS.map((w, i) => opt(i, w, e.weeklyOff === i)).join("")}</select></td><td><input type="checkbox" data-act="toggle" data-id="${e.id}" data-field="active" ${e.active ? "checked" : ""}></td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function settingsView() {
+  const s = S.settings;
+  return `<div class="max-w-3xl">` + header("Rules & settings", "Changes are recorded in the audit trail and apply to subsequent replacement searches.") +
+    `<form data-form="settings" class="space-y-4"><div class="card space-y-3"><div class="card-title">Replacement priority</div>
+      <div><label class="label">Shift history reference start date</label><input class="input w-52" type="date" name="referenceStartDate" value="${s.referenceStartDate}" required></div>
+      ${[0, 1, 2].map((i) => `<div><label class="label">Priority rule ${i + 1}</label><select class="input" name="rule${i}">${i ? opt("", "— none —") : ""}${Object.entries(PRIORITY_RULES).map(([k, v]) => opt(k, v, s.priorityRules[i] === k)).join("")}</select></div>`).join("")}
+      <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="countScheduledDuties" ${s.countScheduledDuties ? "checked" : ""} class="mt-1"><span>Count approved-but-not-yet-performed duties and open proposals in the ranking.<br><span class="text-slate-500">If off (strict "completed only"), the same employee can be proposed for several upcoming shifts at once.</span></span></label></div>
+     <div class="card space-y-3"><div class="card-title">Availability</div><div><label class="label">Minimum rest period between shifts (hours)</label><input class="input w-32" type="number" step="0.5" min="0" max="48" name="restPeriodHours" value="${s.restPeriodHours}"></div>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="weeklyOffBlocksAvailability" ${s.weeklyOffBlocksAvailability ? "checked" : ""}> Employees are unavailable on their fixed weekly off</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="holidaysBlockAvailability" ${s.holidaysBlockAvailability ? "checked" : ""}> Nobody is available on public holidays</label></div>
+     <div class="card space-y-3"><div class="card-title">Approvals</div><div><label class="label">Approving HoD for a replacement</label><select class="input" name="approverMode">${opt("CANDIDATE_HOD", "HoD of the proposed replacement employee", s.approverMode === "CANDIDATE_HOD")}${opt("REQUESTER_HOD", "HoD of the employee being replaced", s.approverMode === "REQUESTER_HOD")}</select></div>
+      <div class="grid grid-cols-2 gap-3"><div><label class="label">Reminder after (hours)</label><input class="input" type="number" min="1" name="approvalReminderHours" value="${s.approvalReminderHours}"></div><div><label class="label">Escalate after (hours)</label><input class="input" type="number" min="1" name="approvalEscalationHours" value="${s.approvalEscalationHours}"></div></div></div>
+     <button class="btn">Save configuration</button></form></div>`;
+}
+
+function auditView(q) {
+  const rows = S.audit.filter((l) => !q.entity || l.entity === q.entity).sort((a, b) => b.at - a.at).slice(0, 300);
+  const ents = [...new Set(S.audit.map((l) => l.entity))];
+  return header("Audit trail", "Record of applications, replacement decisions, approvals, rejections, overrides and configuration changes.") +
+    `<div class="mb-3 flex flex-wrap gap-1 text-sm"><a href="#/admin/audit" class="rounded px-2 py-1 ${!q.entity ? "bg-brand-600 text-white" : "bg-white"}">All</a>${ents.map((e) => `<a href="#/admin/audit?entity=${e}" class="rounded px-2 py-1 ${q.entity === e ? "bg-brand-600 text-white" : "bg-white"}">${e}</a>`).join("")}</div>
+    <div class="card overflow-x-auto">${rows.length ? `<table class="tbl"><thead><tr><th>When</th><th>Record</th><th>Action</th><th>By</th><th>Employee</th><th>Previous → revised</th><th>Remarks</th></tr></thead><tbody>${rows.map((l) => `<tr><td class="whitespace-nowrap">${T.fmtDT(l.at)}</td><td class="text-xs">${l.entity}</td><td>${l.action}</td><td>${esc(l.actorName)}</td><td>${esc(l.subjectName || "")}</td><td class="whitespace-nowrap text-xs">${l.previousStatus || "—"} → ${l.newStatus || "—"}</td><td class="max-w-md text-xs">${esc(l.remarks || "")}</td></tr>`).join("")}</tbody></table>` : empty("No audit entries yet — perform some actions.")}</div>`;
+}
+
+// ---------- events ----------
+function run(fn, go) {
+  try {
+    const msg = fn(); save(); flash = { msg: msg || "Saved." };
+    const target = typeof go === "function" ? go() : go;
+    if (target && location.hash !== target) { location.hash = target; return; }
+  }
+  catch (e) { if (!(e instanceof UserError)) console.error(e); flash = { error: true, msg: e.message }; }
+  render();
+}
+
+document.addEventListener("submit", (ev) => {
+  const f = ev.target.closest("form[data-form]"); if (!f) return; ev.preventDefault();
+  const d = Object.fromEntries(new FormData(f)); const u = me(); const btn = ev.submitter;
+  const forms = {
+    requestReplacement: () => { let id; run(() => { id = createRequest({ assignmentId: d.assignmentId, reason: d.reason, actor: u }); return "Replacement request raised; the most suitable eligible employee has been proposed."; }, () => (id ? "#/replacement/" + id : null)); },
+    decideAttempt: () => run(() => decideAttempt({ attemptId: d.id, approve: btn && btn.value === "approve", remarks: d.remarks || "", actor: u })),
+    decideLeave: () => run(() => decideLeave({ leaveId: d.id, approve: btn && btn.value === "approve", remarks: d.remarks || "", actor: u })),
+    cancelRequest: () => run(() => cancelRequest(d.id, u, d.remarks)),
+    applyLeave: () => run(() => applyLeave({ actor: u, leaveType: d.leaveType, from: d.from, to: d.to, reason: d.reason })),
+    addUnavail: () => run(() => { const s = T.local(d.start), e = T.local(d.end); if (e <= s) throw new UserError("End must be after start."); S.unavail.push({ id: uid("u"), employeeId: u.id, type: d.type, s, e, note: d.note }); audit({ entity: "Unavailability", entityId: u.id, action: "CREATED", actor: u, remarks: `${d.type} ${d.start} → ${d.end}` }); const n = S.assignments.filter((a) => a.employeeId === u.id && a.status === "ACTIVE" && T.overlaps(a.s, a.e, s, e)).length; return n ? `Saved. This overlaps ${n} rostered shift(s) — raise a replacement request for them.` : "Unavailability saved."; }),
+    addAssignment: () => run(() => addAssignment({ ...d, overrideReason: d.overrideReason || "", actor: u })),
+    cancelAssignment: () => run(() => cancelAssignment(d.id, d.reason, u)),
+    settings: () => run(() => {
+      const rules = [d.rule0, d.rule1, d.rule2].filter(Boolean); if (new Set(rules).size !== rules.length) throw new UserError("Each priority rule may only appear once.");
+      if (Number(d.approvalEscalationHours) <= Number(d.approvalReminderHours)) throw new UserError("Escalation must be later than the reminder.");
+      const before = { ...S.settings };
+      S.settings = { ...S.settings, referenceStartDate: d.referenceStartDate, priorityRules: rules, countScheduledDuties: !!d.countScheduledDuties, restPeriodHours: Number(d.restPeriodHours), weeklyOffBlocksAvailability: !!d.weeklyOffBlocksAvailability, holidaysBlockAvailability: !!d.holidaysBlockAvailability, approverMode: d.approverMode, approvalReminderHours: Number(d.approvalReminderHours), approvalEscalationHours: Number(d.approvalEscalationHours) };
+      audit({ entity: "Settings", entityId: "global", action: "UPDATED", actor: u, remarks: Object.keys(S.settings).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(S.settings[k])).map((k) => `${k}: ${JSON.stringify(before[k])} → ${JSON.stringify(S.settings[k])}`).join("; ") || "No changes" });
+      return "Configuration saved.";
+    }),
+  };
+  forms[f.dataset.form]();
+});
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-act]"); if (!el || el.tagName === "SELECT" || el.type === "checkbox") return;
+  const u = me(); const act = el.dataset.act;
+  if (act === "login") { S.currentUserId = el.dataset.id; save(); flash = { msg: `Now acting as ${emp(el.dataset.id).name}.` }; render(); }
+  else if (act === "logout") { S.currentUserId = null; save(); location.hash = "#/"; render(); }
+  else if (act === "reset") { if (confirm("Reset all demo data?")) { const cur = S.currentUserId; resetDemo(); S.currentUserId = cur; save(); flash = { msg: "Demo data reset." }; location.hash = "#/"; render(); } }
+  else if (act === "cancelLeave") run(() => cancelLeave(el.dataset.id, u));
+  else if (act === "delUnavail") run(() => { S.unavail = S.unavail.filter((x) => x.id !== el.dataset.id); return "Removed."; });
+  else if (act === "readAll") run(() => { S.notifications.forEach((n) => { if (n.userId === u.id) n.read = true; }); return "All notifications marked as read."; });
+  else if (act === "simulate") run(() => simulateTimeouts(13));
+  else if (act === "csv") { const k = el.dataset.report; downloadCsv(k, k === "roster" ? rosterReport(el.dataset.from, el.dataset.to) : REPORTS[k][1]()); }
+});
+
+document.addEventListener("change", (ev) => {
+  const el = ev.target.closest("[data-act]"); if (!el) return; const u = me();
+  if (el.dataset.act === "switch") { S.currentUserId = el.value; save(); flash = { msg: `Now acting as ${emp(el.value).name}.` }; render(); }
+  else if (el.dataset.act === "nav") { const base = el.dataset.base; location.hash = base + (el.value ? `&${el.dataset.param}=${el.value}` : ""); }
+  else if (el.dataset.act === "toggle") run(() => { const e = emp(el.dataset.id); e[el.dataset.field] = el.checked; audit({ entity: "Employee", entityId: e.id, action: "UPDATED", actor: u, subjectName: e.name, remarks: `${el.dataset.field} = ${el.checked}` }); return `${e.name} updated.`; });
+  else if (el.dataset.act === "weeklyOff") run(() => { const e = emp(el.dataset.id); e.weeklyOff = el.value === "" ? null : Number(el.value); audit({ entity: "Employee", entityId: e.id, action: "UPDATED", actor: u, subjectName: e.name, remarks: `weeklyOff = ${el.value || "rotational"}` }); return `${e.name} updated.`; });
+});
+
+window.addEventListener("hashchange", render);
+load();
+render();
+</script>
+</body>
+</html>
