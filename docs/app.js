@@ -7,7 +7,7 @@ const TONES = { green: "bg-green-100 text-green-800", red: "bg-red-100 text-red-
 const badge = (s, tone) => `<span class="inline-block rounded px-1.5 py-0.5 text-xs font-medium ${TONES[tone || TONE[s] || "slate"]}">${esc(String(s).replace(/_/g, " "))}</span>`;
 const catLabel = (c) => (c === "IN_CHARGE" ? "Shift In-charge" : "Working level");
 const empty = (t) => `<p class="py-6 text-center text-sm text-slate-400">${esc(t)}</p>`;
-const header = (title, sub = "", actions = "") => `<div class="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h1 class="page-title">${esc(title)}</h1>${sub ? `<p class="muted">${esc(sub)}</p>` : ""}</div><div class="flex gap-2">${actions}</div></div>`;
+const header = (title, sub = "", actions = "") => `<div class="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h1 class="page-title">${esc(title)}</h1>${sub ? `<p class="muted">${esc(sub)}</p>` : ""}</div><div class="flex flex-wrap gap-2">${actions}</div></div>`;
 const stat = (label, v, tone = "text-slate-800", href = "") => `<a ${href ? `href="${href}"` : ""} class="block"><div class="card h-full"><div class="text-3xl font-bold ${tone}">${v}</div><div class="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">${esc(label)}</div></div></a>`;
 const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? "selected" : ""}>${esc(l)}</option>`;
 const COLORS = ["bg-amber-100 text-amber-900", "bg-sky-100 text-sky-900", "bg-indigo-200 text-indigo-900"];
@@ -43,6 +43,7 @@ function render() {
   } catch (e) { console.error(e); body = `<div class="card text-red-700">Error: ${esc(e.message)}</div>`; }
   const f = flash; flash = null;
   root.innerHTML = shell(u, (f ? `<div class="mb-4 rounded-md border px-3 py-2 text-sm ${f.error ? "border-red-200 bg-red-50 text-red-800" : "border-green-200 bg-green-50 text-green-800"}">${esc(f.msg)}</div>` : "") + body);
+  document.body.style.overflow = "";
   window.scrollTo(0, 0);
 }
 
@@ -51,24 +52,35 @@ function shell(u, content) {
   const pend = S.leaves.filter((l) => l.approverId === u.id && l.status === "PENDING").length + S.attempts.filter((t) => t.approverId === u.id && t.status === "PENDING").length;
   const nav = [["#/", "Dashboard", true], ["#/roster", "Shift roster", true], ["#/leave", "My leave", true], ["#/availability", "My availability", true], ["#/replacements", "Replacements", true], ["#/approvals", "Approvals", hasRole(u, "HOD") || pend > 0, pend], ["#/reports", "Reports", hasRole(u, "HOD", "SHIFT_INCHARGE")], ["#/notifications", "Notifications", true, unread]];
   const admin = [["#/admin/employees", "Employees & eligibility"], ["#/admin/settings", "Rules & settings"], ["#/admin/audit", "Audit trail"]];
-  const link = (h, l, c) => `<li><a href="${h}" class="flex items-center justify-between rounded px-3 py-1.5 hover:bg-white/10">${esc(l)}${c ? `<span class="rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-slate-900">${c}</span>` : ""}</a></li>`;
+  const { path } = route();
+  const active = (h) => { const hp = h.slice(1) || "/"; return hp === "/" ? path === "/" : path === hp || path.startsWith(hp.replace(/s$/, "") + "/"); };
+  const userSelect = (cls) => `<select data-act="switch" class="input ${cls}" aria-label="Acting as">${S.employees.map((e) => opt(e.id, `${e.name} — ${e.roles.filter((r) => r !== "EMPLOYEE").join(", ").replace(/_/g, " ") || "Employee"}`, e.id === u.id)).join("")}</select>`;
+  const linkA = (h, l, c) => `<li><a href="${h}" class="flex items-center justify-between rounded px-3 py-2.5 md:py-1.5 ${active(h) ? "bg-white/15 font-medium text-white" : "hover:bg-white/10"}">${esc(l)}${c ? `<span class="rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-slate-900">${c}</span>` : ""}</a></li>`;
   return `<div class="flex min-h-screen">
-  <nav class="w-60 shrink-0 bg-brand-900 text-slate-200">
-    <div class="border-b border-white/10 px-4 py-4"><div class="text-[10px] font-semibold uppercase tracking-widest text-blue-300">WRLDC · Demo</div><div class="font-semibold text-white">Regional Shift Roster</div></div>
-    <ul class="space-y-0.5 p-2 text-sm">${nav.filter((n) => n[2]).map((n) => link(n[0], n[1], n[3])).join("")}</ul>
-    ${u.roles.includes("ADMIN") ? `<div class="px-5 pt-3 text-[10px] font-semibold uppercase tracking-widest text-blue-300">Administration</div><ul class="space-y-0.5 p-2 text-sm">${admin.map((a) => link(a[0], a[1])).join("")}</ul>` : ""}
-    <div class="px-5 pt-6 text-xs text-blue-200/70">Browser-only demo: data is stored in this browser.<br><button data-act="reset" class="mt-2 underline">Reset demo data</button></div>
+  <div data-act="closeMenu" class="menu-backdrop fixed inset-0 z-30 hidden bg-slate-900/50 md:hidden"></div>
+  <nav id="sidenav" class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto bg-brand-900 text-slate-200 transition-transform duration-200 md:static md:w-60 md:translate-x-0" aria-label="Main navigation">
+    <div class="flex items-center justify-between border-b border-white/10 px-4 py-4"><div><div class="text-[10px] font-semibold uppercase tracking-widest text-blue-300">WRLDC · Demo</div><div class="font-semibold text-white">Regional Shift Roster</div></div><button data-act="closeMenu" class="rounded p-1 text-2xl leading-none text-slate-300 md:hidden" aria-label="Close menu">×</button></div>
+    <div class="border-b border-white/10 px-3 py-3 md:hidden"><div class="mb-1 text-xs text-blue-200">Acting as</div>${userSelect("text-slate-800")}</div>
+    <ul class="space-y-0.5 p-2 text-sm">${nav.filter((n) => n[2]).map((n) => linkA(n[0], n[1], n[3])).join("")}</ul>
+    ${u.roles.includes("ADMIN") ? `<div class="px-5 pt-3 text-[10px] font-semibold uppercase tracking-widest text-blue-300">Administration</div><ul class="space-y-0.5 p-2 text-sm">${admin.map((x) => linkA(x[0], x[1])).join("")}</ul>` : ""}
+    <ul class="p-2 text-sm md:hidden"><li><button data-act="logout" class="w-full rounded px-3 py-2.5 text-left hover:bg-white/10">Sign out</button></li></ul>
+    <div class="px-5 pb-6 pt-6 text-xs text-blue-200/70">Browser-only demo: data is stored in this browser.<br><button data-act="reset" class="mt-2 underline">Reset demo data</button></div>
   </nav>
   <div class="flex min-w-0 flex-1 flex-col">
-    <header class="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-2.5">
-      <div class="text-sm text-slate-500">${esc(dept(u.departmentId).name)}</div>
-      <div class="flex items-center gap-3 text-sm">
-        <label class="text-xs text-slate-500">Acting as</label>
-        <select data-act="switch" class="input w-72">${S.employees.map((e) => opt(e.id, `${e.name} — ${e.roles.filter((r) => r !== "EMPLOYEE").join(", ").replace(/_/g, " ") || "Employee"}`, e.id === u.id)).join("")}</select>
-        <button data-act="logout" class="btn-secondary btn-sm">Sign out</button>
+    <header class="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 md:static md:px-6 md:py-2.5">
+      <div class="flex min-w-0 items-center gap-2">
+        <button data-act="openMenu" class="rounded-md p-2 text-slate-700 hover:bg-slate-100 md:hidden" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="truncate font-semibold md:hidden">Shift Roster</div>
+        <div class="hidden text-sm text-slate-500 md:block">${esc(dept(u.departmentId).name)}</div>
+      </div>
+      <div class="flex items-center gap-2 text-sm md:gap-3">
+        <a href="#/notifications" class="relative rounded-md p-2 text-slate-600 hover:bg-slate-100" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${unread ? `<span class="absolute -right-0.5 -top-0.5 rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-4 text-white">${unread > 99 ? "99+" : unread}</span>` : ""}</a>
+        <label class="hidden text-xs text-slate-500 md:block">Acting as</label>
+        <div class="hidden md:block">${userSelect("w-72")}</div>
+        <button data-act="logout" class="btn-secondary btn-sm hidden md:inline-flex">Sign out</button>
       </div>
     </header>
-    <main class="flex-1 p-6">${content}</main>
+    <main class="min-w-0 flex-1 p-3 sm:p-4 md:p-6">${content}</main>
   </div></div>`;
 }
 
@@ -105,7 +117,7 @@ function dashboard(u) {
     (myPend ? `<div class="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm">You have <b>${myPend}</b> item(s) awaiting your approval. <a class="link" href="#/approvals">Review now →</a></div>` : "") +
     `<div class="grid gap-4 lg:grid-cols-2">
       <div class="card"><div class="card-title">My upcoming shifts (7 days)</div>${mine.length ? `<table class="tbl"><tbody>${mine.map((a) => `<tr><td>${T.fmtDate(a.date)}</td><td>${esc(shiftType(a.shiftTypeId).name)}</td><td>${catLabel(a.category)}</td><td>${a.isReplacement ? badge("Replacement", "purple") : ""}</td></tr>`).join("")}</tbody></table>` : empty("No shifts in the next 7 days.")}</div>
-      <div class="card"><div class="card-title">Department-wise replacement duties (completed)</div><div class="space-y-2">${dc.map((d) => `<div class="flex items-center gap-2 text-sm"><div class="w-44 shrink-0 truncate">${esc(d.name)}</div><div class="h-4 flex-1 rounded bg-slate-100"><div class="h-4 rounded bg-brand-600" style="width:${(d.n / max) * 100}%"></div></div><div class="w-8 text-right font-medium">${d.n}</div></div>`).join("")}</div></div>
+      <div class="card"><div class="card-title">Department-wise replacement duties (completed)</div><div class="space-y-2">${dc.map((d) => `<div class="flex items-center gap-2 text-sm"><div class="w-28 shrink-0 truncate sm:w-44">${esc(d.name)}</div><div class="h-4 flex-1 rounded bg-slate-100"><div class="h-4 rounded bg-brand-600" style="width:${(d.n / max) * 100}%"></div></div><div class="w-8 text-right font-medium">${d.n}</div></div>`).join("")}</div></div>
       ${ops ? `<div class="card"><div class="card-title">Staffing shortages — next 7 days</div>${shortages.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Shift</th><th>In-charge</th><th>Working</th></tr></thead><tbody>${shortages.slice(0, 15).map((c) => `<tr><td><a class="link" href="#/roster?view=day&date=${c.date}">${T.fmtDate(c.date)}</a></td><td>${esc(c.shift.name)}</td><td class="${c.shortInCharge ? "font-semibold text-red-600" : ""}">${c.inCharge}/${c.shift.requiredInCharge}</td><td class="${c.shortWorking ? "font-semibold text-red-600" : ""}">${c.working}/${c.shift.requiredWorking}</td></tr>`).join("")}</tbody></table>` : empty("All shifts fully staffed.")}</div>
       <div class="card"><div class="card-title">Replacements in progress</div>${open.length ? `<table class="tbl"><thead><tr><th>Shift</th><th>Original</th><th>Proposed</th><th>With</th></tr></thead><tbody>${open.map((r) => { const a = S.assignments.find((x) => x.id === r.assignmentId); const t = S.attempts.find((x) => x.requestId === r.id && x.status === "PENDING"); return `<tr><td><a class="link" href="#/replacement/${r.id}">${T.fmtDate(a.date)} ${shiftType(a.shiftTypeId).code}</a></td><td>${esc(emp(a.employeeId).name)}</td><td>${t ? esc(emp(t.candidateId).name) : "—"}</td><td>${t ? esc(emp(t.approverId).name) : "—"}</td></tr>`; }).join("")}</tbody></table>` : empty("No open replacement requests.")}</div>` : ""}
     </div>`;
@@ -124,8 +136,8 @@ function rosterView(u, q) {
   const color = (id) => COLORS[S.shiftTypes.findIndex((s) => s.id === id) % COLORS.length];
   const title = view === "day" ? T.fmtDate(from) : view === "month" ? new Date(from + "T00:00:00Z").toLocaleString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }) : `${T.fmtDate(from)} – ${T.fmtDate(to)}`;
   let html = header("Shift roster", title, `<button class="btn-secondary" data-act="csv" data-report="roster" data-from="${from}" data-to="${to}">Excel (CSV)</button><button class="btn-secondary" onclick="window.print()">Print / PDF</button>`) +
-    `<div class="no-print mb-4 flex flex-wrap items-end gap-2"><div class="flex overflow-hidden rounded-md border border-slate-300 bg-white text-sm">${["day", "week", "month"].map((v) => `<a href="${qs({ view: v })}" class="px-3 py-1.5 capitalize ${v === view ? "bg-brand-600 text-white" : "hover:bg-slate-50"}">${v}</a>`).join("")}</div>
-     <a class="btn-secondary" href="${qs({ date: prev })}">‹</a><a class="btn-secondary" href="${qs({ date: T.todayStr() })}">Today</a><a class="btn-secondary" href="${qs({ date: next })}">›</a>
+    `<div class="no-print mb-4 flex flex-wrap items-end gap-2"><div class="flex overflow-hidden rounded-md border border-slate-300 bg-white text-sm">${["day", "week", "month"].map((v) => `<a href="${qs({ view: v })}" class="px-3 py-2 capitalize sm:py-1.5 ${v === view ? "bg-brand-600 text-white" : "hover:bg-slate-50"}">${v}</a>`).join("")}</div>
+     <div class="flex gap-1"><a class="btn-secondary" href="${qs({ date: prev })}" aria-label="Previous">‹</a><a class="btn-secondary" href="${qs({ date: T.todayStr() })}">Today</a><a class="btn-secondary" href="${qs({ date: next })}" aria-label="Next">›</a></div>
      <select class="input w-56" data-act="nav" data-base="${esc(qs({ dept: "" }))}" data-param="dept"><option value="">All departments</option>${S.depts.map((d) => opt(d.id, d.name, q.dept === d.id)).join("")}</select>
      <a class="btn-secondary" href="${qs({ mine: q.mine ? "" : "1" })}">${q.mine ? "Show everyone" : "Only my shifts"}</a></div>
      <div class="mb-3 flex flex-wrap gap-3 text-xs text-slate-600">${S.shiftTypes.map((s) => `<span class="rounded px-1.5 py-0.5 ${color(s.id)}">${s.code} = ${esc(s.name)} ${s.startTime}–${s.endTime}</span>`).join("")}<span><b>Bold</b> = Shift In-charge</span><span class="rounded bg-purple-100 px-1.5 text-purple-800">◆ replacement duty</span><span class="line-through">struck</span> = original (replaced)</div>`;
@@ -134,9 +146,9 @@ function rosterView(u, q) {
     html += S.shiftTypes.map((st) => {
       const here = list.filter((a) => a.shiftTypeId === st.id); const act = here.filter((a) => a.status === "ACTIVE");
       const ic = act.filter((a) => a.category === "IN_CHARGE").length, w = act.filter((a) => a.category === "WORKING").length;
-      return `<div class="card mb-4"><div class="mb-2 flex justify-between"><div class="font-semibold"><span class="mr-2 rounded px-1.5 ${color(st.id)}">${st.code}</span>${esc(st.name)} shift · ${st.startTime}–${st.endTime}</div><div class="text-sm">In-charge <b class="${ic < st.requiredInCharge ? "text-red-600" : "text-green-700"}">${ic}/${st.requiredInCharge}</b> · Working <b class="${w < st.requiredWorking ? "text-red-600" : "text-green-700"}">${w}/${st.requiredWorking}</b></div></div>
-        ${here.length ? `<table class="tbl"><thead><tr><th>Employee</th><th>Dept</th><th>Category</th><th>Status</th><th class="no-print">Actions</th></tr></thead><tbody>${here.map((a) => { const e = emp(a.employeeId); const openReq = S.requests.find((r) => r.assignmentId === a.id && r.status === "PENDING_APPROVAL"); const future = a.status === "ACTIVE" && a.s > Date.now();
-          return `<tr class="${a.status === "REPLACED" ? "text-slate-400" : ""}"><td class="${a.status === "REPLACED" ? "line-through" : a.category === "IN_CHARGE" ? "font-semibold" : ""}">${esc(e.name)} <span class="text-xs text-slate-400">${e.empCode}</span>${a.isReplacement ? `<div class="text-xs text-purple-700">◆ replacing ${esc(emp(a.originalEmployeeId).name)}</div>` : ""}${a.overrideReason ? `<div class="text-xs text-amber-700">Override: ${esc(a.overrideReason)}</div>` : ""}</td><td>${dept(e.departmentId).code}</td><td>${catLabel(a.category)}</td><td>${badge(a.status)} ${openReq ? `<a class="link text-xs" href="#/replacement/${openReq.id}">replacement in progress</a>` : ""}</td>
+      return `<div class="card mb-4"><div class="mb-2 flex flex-wrap justify-between gap-1"><div class="font-semibold"><span class="mr-2 rounded px-1.5 ${color(st.id)}">${st.code}</span>${esc(st.name)} shift · ${st.startTime}–${st.endTime}</div><div class="text-sm">In-charge <b class="${ic < st.requiredInCharge ? "text-red-600" : "text-green-700"}">${ic}/${st.requiredInCharge}</b> · Working <b class="${w < st.requiredWorking ? "text-red-600" : "text-green-700"}">${w}/${st.requiredWorking}</b></div></div>
+        ${here.length ? `<table class="tbl"><thead><tr><th>Employee</th><th class="hidden sm:table-cell">Dept</th><th class="hidden sm:table-cell">Category</th><th>Status</th><th class="no-print">Actions</th></tr></thead><tbody>${here.map((a) => { const e = emp(a.employeeId); const openReq = S.requests.find((r) => r.assignmentId === a.id && r.status === "PENDING_APPROVAL"); const future = a.status === "ACTIVE" && a.s > Date.now();
+          return `<tr class="${a.status === "REPLACED" ? "text-slate-400" : ""}"><td class="${a.status === "REPLACED" ? "line-through" : a.category === "IN_CHARGE" ? "font-semibold" : ""}">${esc(e.name)} <span class="text-xs text-slate-400">${e.empCode}</span>${a.isReplacement ? `<div class="text-xs text-purple-700">◆ replacing ${esc(emp(a.originalEmployeeId).name)}</div>` : ""}${a.overrideReason ? `<div class="text-xs text-amber-700">Override: ${esc(a.overrideReason)}</div>` : ""}</td><td class="hidden sm:table-cell">${dept(e.departmentId).code}</td><td class="hidden sm:table-cell">${catLabel(a.category)}</td><td>${badge(a.status)} ${openReq ? `<a class="link text-xs" href="#/replacement/${openReq.id}">replacement in progress</a>` : ""}</td>
           <td class="no-print">${future && a.employeeId === u.id && !openReq ? `<form data-form="requestReplacement" class="flex gap-1"><input type="hidden" name="assignmentId" value="${a.id}"><input class="input" name="reason" placeholder="Reason" required><button class="btn btn-sm">Request replacement</button></form>` : ""}${future && canEdit ? `<form data-form="cancelAssignment" class="mt-1 flex gap-1"><input type="hidden" name="id" value="${a.id}"><input class="input" name="reason" placeholder="Justification" required><button class="btn-danger btn-sm">Remove</button></form>` : ""}</td></tr>`; }).join("")}</tbody></table>` : empty("Nobody rostered.")}
         ${canEdit ? `<form data-form="addAssignment" class="no-print mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3"><input type="hidden" name="date" value="${from}"><input type="hidden" name="shiftTypeId" value="${st.id}"><div><label class="label">Add employee</label><select name="employeeId" class="input w-56">${S.employees.filter((e) => e.active).map((e) => opt(e.id, `${e.name} (${dept(e.departmentId).code})`)).join("")}</select></div><div><label class="label">As</label><select name="category" class="input w-40"><option value="WORKING">Working level</option><option value="IN_CHARGE">Shift In-charge</option></select></div><div class="flex-1"><label class="label">Override justification (only if conflicts)</label><input class="input" name="overrideReason"></div><button class="btn">Add</button></form>` : ""}</div>`;
     }).join("");
@@ -311,6 +323,7 @@ document.addEventListener("submit", (ev) => {
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act]"); if (!el || el.tagName === "SELECT" || el.type === "checkbox") return;
   const u = me(); const act = el.dataset.act;
+  if (act === "openMenu" || act === "closeMenu") { const open = act === "openMenu"; document.getElementById("sidenav").classList.toggle("-translate-x-full", !open); document.querySelector(".menu-backdrop").classList.toggle("hidden", !open); document.body.style.overflow = open ? "hidden" : ""; return; }
   if (act === "login") { S.currentUserId = el.dataset.id; save(); flash = { msg: `Now acting as ${emp(el.dataset.id).name}.` }; render(); }
   else if (act === "logout") { S.currentUserId = null; save(); location.hash = "#/"; render(); }
   else if (act === "reset") { if (confirm("Reset all demo data?")) { const cur = S.currentUserId; resetDemo(); S.currentUserId = cur; save(); flash = { msg: "Demo data reset." }; location.hash = "#/"; render(); } }

@@ -97,7 +97,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <div className="space-y-2">
             {deptCounts.map((d) => (
               <div key={d.name} className="flex items-center gap-2 text-sm">
-                <div className="w-44 shrink-0 truncate" title={d.name}>{d.name}</div>
+                <div className="w-28 shrink-0 truncate sm:w-44" title={d.name}>{d.name}</div>
                 <div className="h-4 flex-1 rounded bg-slate-100">
                   <div className="h-4 rounded bg-brand-600" style={{ width: `${(d.n / maxDept) * 100}%` }} />
                 </div>

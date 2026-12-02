@@ -77,12 +77,39 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
       <div className="no-print mb-4 flex flex-wrap items-end gap-2">
         <div className="flex overflow-hidden rounded-md border border-slate-300 bg-white text-sm">
           {["day", "week", "month", "year"].map((v) => (
-            <Link key={v} href={q({ view: v })} className={`px-3 py-1.5 capitalize ${v === view ? "bg-brand-600 text-white" : "hover:bg-slate-50"}`}>{v}</Link>
+            <Link key={v} href={q({ view: v })} className={`px-3 py-2 capitalize sm:py-1.5 ${v === view ? "bg-brand-600 text-white" : "hover:bg-slate-50"}`}>{v}</Link>
           ))}
         </div>
-        <Link className="btn-secondary" href={q({ date: ymd(prev) })}>‹</Link>
-        <Link className="btn-secondary" href={q({ date: ymd(todayIST()) })}>Today</Link>
-        <Link className="btn-secondary" href={q({ date: ymd(next) })}>›</Link>
+        <div className="flex gap-1">
+          <Link className="btn-secondary" href={q({ date: ymd(prev) })} aria-label="Previous">‹</Link>
+          <Link className="btn-secondary" href={q({ date: ymd(todayIST()) })}>Today</Link>
+          <Link className="btn-secondary" href={q({ date: ymd(next) })} aria-label="Next">›</Link>
+        </div>
+        <details className="w-full sm:hidden" open={!!(sp.dept || sp.emp || sp.cat || sp.mine)}>
+          <summary className="btn-secondary w-full cursor-pointer list-none">Filters{!!(sp.dept || sp.emp || sp.cat || sp.mine) ? " (active)" : ""}</summary>
+          <div className="mt-2">
+              <form className="flex flex-wrap items-end gap-2" action="/roster">
+          <input type="hidden" name="view" value={view} />
+          <input type="date" name="date" defaultValue={ymd(anchor)} className="input w-40" />
+          <select name="dept" defaultValue={sp.dept ?? ""} className="input w-48">
+            <option value="">All departments</option>
+            {depts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+          <select name="emp" defaultValue={sp.emp ?? ""} className="input w-48">
+            <option value="">All employees</option>
+            {employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+          </select>
+          <select name="cat" defaultValue={sp.cat ?? ""} className="input w-44">
+            <option value="">All categories</option>
+            <option value="IN_CHARGE">Shift In-charge</option>
+            <option value="WORKING">Working level</option>
+          </select>
+          <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="mine" value="1" defaultChecked={!!sp.mine} /> Only mine</label>
+          <button className="btn">Apply</button>
+        </form>
+          </div>
+        </details>
+        <div className="hidden sm:block">
         <form className="flex flex-wrap items-end gap-2" action="/roster">
           <input type="hidden" name="view" value={view} />
           <input type="date" name="date" defaultValue={ymd(anchor)} className="input w-40" />
@@ -102,6 +129,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
           <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="mine" value="1" defaultChecked={!!sp.mine} /> Only mine</label>
           <button className="btn">Apply</button>
         </form>
+        </div>
       </div>
 
       <div className="mb-3 flex flex-wrap gap-3 text-xs text-slate-600">
@@ -144,7 +172,7 @@ function DayView({ assignments, shiftTypes, from, u, canEdit, isAdmin, employees
         const w = active.filter((a) => a.category === "WORKING").length;
         return (
           <div key={st.id} className="card">
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
               <div className="font-semibold"><span className={`mr-2 rounded px-1.5 ${color(st.id)}`}>{st.code}</span>{st.name} shift · {st.startTime}–{st.endTime}</div>
               <div className="text-sm">
                 In-charge <b className={ic < st.requiredInCharge ? "text-red-600" : "text-green-700"}>{ic}/{st.requiredInCharge}</b> · Working <b className={w < st.requiredWorking ? "text-red-600" : "text-green-700"}>{w}/{st.requiredWorking}</b>
@@ -153,7 +181,7 @@ function DayView({ assignments, shiftTypes, from, u, canEdit, isAdmin, employees
             </div>
             {here.length ? (
               <table className="tbl">
-                <thead><tr><th>Employee</th><th>Dept</th><th>Category</th><th>Status</th><th className="no-print">Actions</th></tr></thead>
+                <thead><tr><th>Employee</th><th className="hidden sm:table-cell">Dept</th><th className="hidden sm:table-cell">Category</th><th>Status</th><th className="no-print">Actions</th></tr></thead>
                 <tbody>
                   {here.map((a) => (
                     <tr key={a.id} className={a.status === "REPLACED" ? "text-slate-400" : ""}>
@@ -162,8 +190,8 @@ function DayView({ assignments, shiftTypes, from, u, canEdit, isAdmin, employees
                         {a.isReplacement && <div className="text-xs text-purple-700">◆ replacing {a.originalEmployee?.name}</div>}
                         {a.overrideReason && <div className="text-xs text-amber-700">Override: {a.overrideReason}</div>}
                       </td>
-                      <td>{a.employee.department.code}</td>
-                      <td>{categoryLabel(a.category)}</td>
+                      <td className="hidden sm:table-cell">{a.employee.department.code}</td>
+                      <td className="hidden sm:table-cell">{categoryLabel(a.category)}</td>
                       <td>
                         <Badge>{a.status}</Badge>{" "}
                         {a.replacementRequests.length > 0 && <Link className="link text-xs" href={`/replacements/${a.replacementRequests[0].id}`}>replacement in progress</Link>}
