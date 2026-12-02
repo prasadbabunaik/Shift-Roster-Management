@@ -44,6 +44,10 @@ These are places where the spec was ambiguous, or would cause problems if taken 
 - No bulk employee import (CSV/HRMS) or automatic roster *generation*; the roster is entered per assignment or copied week to week.
 - No database migrations folder yet (uses `prisma db push`). Run `prisma migrate dev --name init` before the first production deployment.
 
+## Live demo (GitHub Pages)
+
+**https://prasadbabunaik.github.io/Shift-Roster-Management/** is a browser-only demo in `docs/`. It runs the same replacement engine and rules, ported to JavaScript, against demo data stored in each visitor's `localStorage`. You switch between users from the top bar instead of logging in. It has no server, no real email, and no shared data between users. **Do not deploy `docs/` as the product**: the production application is the Next.js + PostgreSQL app below. If you change the demo's markup, rebuild its CSS with `node docs/build/build-css.mjs`.
+
 ## Running locally
 
 ```bash
