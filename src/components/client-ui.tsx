@@ -32,6 +32,7 @@ const PAGE_ICON: [string, string, string][] = [
   ["/admin/holidays", "holidays", "bg-rose-50 text-rose-600"],
   ["/admin/settings", "settings", "bg-slate-100 text-slate-600"],
   ["/admin/audit", "audit", "bg-slate-100 text-slate-600"],
+  ["/shift-duty", "posting", "bg-indigo-50 text-indigo-600"],
   ["/roster", "roster", "bg-blue-50 text-blue-600"],
   ["/leave", "leave", "bg-emerald-50 text-emerald-600"],
   ["/availability", "availability", "bg-amber-50 text-amber-600"],

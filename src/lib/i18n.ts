@@ -13,6 +13,8 @@ export const HI: Record<string, string> = {
   "My leave": "मेरा अवकाश",
   "My availability": "मेरी उपलब्धता",
   Replacements: "प्रतिस्थापन",
+  "Shift duty & days": "शिफ्ट ड्यूटी व दिवस",
+  "Shift duty & days in shift": "शिफ्ट ड्यूटी एवं शिफ्ट दिवस",
   Reports: "रिपोर्ट",
   Notifications: "सूचनाएँ",
   "Delegate approvals": "अनुमोदन प्रत्यायोजन",

@@ -32,6 +32,7 @@ const PRIORITY_RULES = {
   SAME_DEPARTMENT_FIRST: "Prefer employees from the requester's department",
 };
 const UNAV_LABEL = { MEETING: "Scheduled meeting", TRAINING: "Training programme", OFFICIAL_ASSIGNMENT: "Official assignment", PERSONAL: "Personal commitment", COMP_OFF: "Compensatory off", WEEKLY_OFF: "Weekly off", OTHER: "Unavailable" };
+const SHIFT_REGIONS = ["WRLDC", "NLDC", "NRLDC", "SRLDC", "ERLDC", "NERLDC"];
 const LEAVE_TYPES = ["Earned Leave", "Casual Leave", "Half Pay Leave", "Sick Leave", "Compensatory Off", "Special Leave", "Other"];
 
 class UserError extends Error {}
@@ -44,6 +45,8 @@ function save() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
 function load() {
   try { S = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { S = null; }
   if (!S || !S.employees) { S = seed(); save(); }
+  S.postings ||= [];
+  S.settings.shiftRegions ||= SHIFT_REGIONS.slice();
 }
 function resetDemo() { S = seed(); save(); }
 const emp = (id) => S.employees.find((e) => e.id === id);
@@ -477,4 +480,75 @@ function simulateTimeouts(hoursAhead) {
     }
   }
   return `Simulated +${hoursAhead}h: ${reminded} reminder(s), ${escalated} escalation(s).`;
+}
+
+// ---------- shift duty (region postings) ----------
+const overlapDays = (s, e, from, to) => { const a = s > from ? s : from, b = e < to ? e : to; return b < a ? 0 : Math.round((Date.parse(b) - Date.parse(a)) / DAY) + 1; };
+
+function addPosting({ actor, employeeId, region, from, to, purpose }) {
+  if (!from || !to) throw new UserError("Dates are required.");
+  if (to < from) throw new UserError("To date must be on or after the from date.");
+  if (!S.settings.shiftRegions.includes(region)) throw new UserError("Choose a region from the list.");
+  const self = !employeeId || employeeId === actor.id;
+  if (!self && !hasRole(actor, "HOD", "SHIFT_INCHARGE")) throw new UserError("You can only enter shift duty for yourself.");
+  const e = emp(self ? actor.id : employeeId);
+  const clash = S.postings.find((p) => p.employeeId === e.id && ["PENDING", "APPROVED"].includes(p.status) && p.startDate <= to && p.endDate >= from);
+  if (clash) throw new UserError(`${e.name} already has a ${clash.status.toLowerCase()} posting at ${clash.region} (${T.fmtDate(clash.startDate)} – ${T.fmtDate(clash.endDate)}).`);
+  const approverId = resolveApprover(e.departmentId, e.id);
+  const auto = approverId === actor.id;
+  const p = { id: uid("p"), employeeId: e.id, region, startDate: from, endDate: to, purpose: (purpose || "").trim() || null, status: auto ? "APPROVED" : "PENDING", approverId, remarks: auto ? "Entered by approving authority" : null, decidedAt: auto ? Date.now() : null, createdById: actor.id, createdAt: Date.now() };
+  S.postings.push(p);
+  const n = overlapDays(from, to, from, to);
+  const what = `${region} shift duty, ${T.fmtDate(from)} – ${T.fmtDate(to)} (${n} day${n === 1 ? "" : "s"})`;
+  audit({ entity: "ShiftPosting", entityId: p.id, action: auto ? "APPROVED" : "SUBMITTED", actor, subjectName: e.name, newStatus: p.status, remarks: what });
+  if (auto) { notify([e.id], { kind: "POSTING_DECIDED", title: "Shift duty recorded", body: `${what} was recorded and approved by ${actor.name}.`, link: "#/shift-duty" }); return "Shift duty recorded and approved."; }
+  notify([approverId], { kind: "POSTING_SUBMITTED", title: "Shift duty pending approval", body: `${e.name}: ${what}.${self ? "" : ` Entered by ${actor.name}.`}`, link: "#/approvals" });
+  return `Shift duty entered and sent to ${emp(approverId).name} for approval.`;
+}
+
+function decidePosting({ id, approve, remarks, actor }) {
+  const p = S.postings.find((x) => x.id === id);
+  if (!p || p.status !== "PENDING") throw new UserError("Shift duty entry not found or already decided.");
+  if (p.approverId !== actor.id && !actor.roles.includes("ADMIN")) throw new UserError("You are not the approving authority for this entry.");
+  if (!approve && !remarks.trim()) throw new UserError("Remarks are mandatory when rejecting.");
+  const status = approve ? "APPROVED" : "REJECTED"; const e = emp(p.employeeId);
+  Object.assign(p, { status, remarks: remarks.trim() || null, decidedAt: Date.now(), approverId: actor.id });
+  audit({ entity: "ShiftPosting", entityId: p.id, action: status, actor, subjectName: e.name, previousStatus: "PENDING", newStatus: status, remarks });
+  notify([p.employeeId, p.createdById], { kind: "POSTING_DECIDED", title: `Shift duty ${status.toLowerCase()}`, body: `${e.name}: ${p.region} shift duty ${T.fmtDate(p.startDate)} – ${T.fmtDate(p.endDate)} was ${status.toLowerCase()} by ${actor.name}.`, link: "#/shift-duty" });
+  return `Shift duty ${status.toLowerCase()}.`;
+}
+
+function cancelPosting(id, actor) {
+  const p = S.postings.find((x) => x.id === id);
+  if (!p || (p.employeeId !== actor.id && p.createdById !== actor.id && !actor.roles.includes("ADMIN"))) throw new UserError("Shift duty entry not found.");
+  if (p.status !== "PENDING" && !(p.status === "APPROVED" && p.startDate > T.todayStr())) throw new UserError("Only pending entries or approved postings that have not started can be cancelled.");
+  const prev = p.status; p.status = "CANCELLED";
+  audit({ entity: "ShiftPosting", entityId: p.id, action: "CANCELLED", actor, subjectName: emp(p.employeeId).name, previousStatus: prev, newStatus: "CANCELLED" });
+  return "Shift duty entry cancelled.";
+}
+
+function saveRegions(text, actor) {
+  const regions = [...new Set(String(text).split(/[\n,]/).map((x) => x.trim()).filter(Boolean))];
+  if (!regions.length) throw new UserError("Enter at least one region.");
+  audit({ entity: "Settings", entityId: "shiftRegions", action: "UPDATED", actor, remarks: `${S.settings.shiftRegions.join(", ")} → ${regions.join(", ")}` });
+  S.settings.shiftRegions = regions;
+  return "Regions saved.";
+}
+
+/** Days in shift per executive: approved region postings + shifts rostered in the app; total counts each day once. */
+function shiftDaySummary(from, to, employeeId) {
+  const rows = S.employees.filter((e) => e.active && (!employeeId || e.id === employeeId)).map((e) => ({ e, regionDays: {}, posting: 0, pending: 0, rostered: {}, dates: new Set() }));
+  const by = new Map(rows.map((r) => [r.e.id, r]));
+  for (const p of S.postings) {
+    const r = by.get(p.employeeId); if (!r || !["APPROVED", "PENDING"].includes(p.status)) continue;
+    const n = overlapDays(p.startDate, p.endDate, from, to); if (!n) continue;
+    if (p.status === "PENDING") { r.pending += n; continue; }
+    r.posting += n; r.regionDays[p.region] = (r.regionDays[p.region] || 0) + n;
+    const s0 = p.startDate > from ? p.startDate : from; for (let i = 0; i < n; i++) r.dates.add(T.add(s0, i));
+  }
+  for (const a of S.assignments) {
+    const r = by.get(a.employeeId); if (!r || a.status !== "ACTIVE" || a.date < from || a.date > to) continue;
+    const c = shiftType(a.shiftTypeId).code; r.rostered[c] = (r.rostered[c] || 0) + 1; r.dates.add(a.date);
+  }
+  return rows.map((r) => ({ ...r, total: r.dates.size }));
 }

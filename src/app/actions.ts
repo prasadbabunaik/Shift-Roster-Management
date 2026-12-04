@@ -16,6 +16,7 @@ import { addAssignment, cancelAssignment, overrideReassign, retimeShiftType } fr
 import { checkCoverage, generateRoster, OFF, parsePattern } from "@/lib/rotation";
 import { getSettings, PRIORITY_RULES, saveSettings, type PriorityRule, type Settings } from "@/lib/settings";
 import { dateOnly, parseLocalDateTime } from "@/lib/time";
+import { cancelPosting, createPosting, decidePosting } from "@/lib/posting";
 
 const actor = (u: CurrentUser) => ({ id: u.id, name: u.name, roles: u.roles as string[] });
 
@@ -459,5 +460,49 @@ export async function generateRosterAction(f: FormData) {
   await act(async () => {
     const r = await generateRoster(str(f, "from"), str(f, "to"), actor(u));
     return `Roster generated: ${r.created} assignment(s) created, ${r.skipped.length} skipped${r.skipped.length ? ` (e.g. ${r.skipped.slice(0, 3).join("; ")}) — full list in the audit trail` : ""}.`;
+  });
+}
+
+// ---------- Shift duty (region postings) ----------
+export async function addPostingAction(f: FormData) {
+  const u = await requireUser();
+  await act(async () => {
+    const p = await createPosting({ actor: actor(u), employeeId: str(f, "employeeId") || u.id, region: str(f, "region"), from: str(f, "from"), to: str(f, "to"), purpose: str(f, "purpose") });
+    return p.status === "APPROVED" ? "Shift duty recorded and approved." : "Shift duty entered and sent to the HoD for approval.";
+  });
+}
+
+async function decidePostingImpl(f: FormData, approve: boolean) {
+  const u = await requireUser();
+  await act(async () => {
+    await decidePosting({ id: str(f, "id"), approve, remarks: str(f, "remarks"), actor: actor(u) });
+    return approve ? "Shift duty approved." : "Shift duty rejected.";
+  });
+}
+export async function approvePostingAction(f: FormData) {
+  await decidePostingImpl(f, true);
+}
+export async function rejectPostingAction(f: FormData) {
+  await decidePostingImpl(f, false);
+}
+
+export async function cancelPostingAction(f: FormData) {
+  const u = await requireUser();
+  await act(async () => {
+    await cancelPosting(str(f, "id"), actor(u));
+    return "Shift duty entry cancelled.";
+  });
+}
+
+export async function saveRegionsAction(f: FormData) {
+  const u = await requireUser("ADMIN");
+  await act(async () => {
+    const regions = [...new Set(str(f, "regions").split(/[\n,]/).map((x) => x.trim()).filter(Boolean))];
+    if (!regions.length) throw new UserError("Enter at least one region.");
+    if (regions.some((r) => r.length > 40)) throw new UserError("Region names must be 40 characters or fewer.");
+    const before = (await getSettings()).shiftRegions;
+    await saveSettings({ shiftRegions: regions }, u.id);
+    await audit({ entity: "Settings", entityId: "shiftRegions", action: "UPDATED", actor: actor(u), remarks: `${before.join(", ")} → ${regions.join(", ")}` });
+    return "Regions saved.";
   });
 }

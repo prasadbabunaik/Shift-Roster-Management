@@ -151,4 +151,38 @@ d("replacement workflow (integration)", () => {
     const again = await generateRoster(from, to, actor);
     expect(again.created).toBe(0);
   });
+
+  it("records region shift duty, routes it to the HoD and counts days in shift", async () => {
+    const { prisma } = lib;
+    const posting = await import("@/lib/posting");
+    const { addDays, todayIST, ymd } = await import("@/lib/time");
+    const amit = await prisma.employee.findUniqueOrThrow({ where: { email: "amit.shah@wrldc.example" } });
+    const neha = await prisma.employee.findUniqueOrThrow({ where: { email: "neha.gupta@wrldc.example" } });
+    const from = addDays(todayIST(), 200);
+    const to = addDays(from, 4); // 5 days
+
+    // A working-level executive cannot enter duty for someone else; regions must come from the list.
+    await expect(posting.createPosting({ actor: actorOf(amit), employeeId: neha.id, region: "NLDC", from: ymd(from), to: ymd(to), purpose: "" })).rejects.toThrow(/only enter shift duty for yourself/);
+    await expect(posting.createPosting({ actor: actorOf(amit), employeeId: amit.id, region: "Mars", from: ymd(from), to: ymd(to), purpose: "" })).rejects.toThrow(/Choose a region/);
+
+    const p = await posting.createPosting({ actor: actorOf(amit), employeeId: amit.id, region: "NLDC", from: ymd(from), to: ymd(to), purpose: "Grid operation" });
+    expect(p.status).toBe("PENDING");
+    await expect(posting.createPosting({ actor: actorOf(amit), employeeId: amit.id, region: "WRLDC", from: ymd(addDays(from, 2)), to: ymd(addDays(to, 2)), purpose: "" })).rejects.toThrow(/already has a pending posting/);
+
+    let [row] = await posting.shiftDaySummary({ from, to, employeeId: amit.id });
+    expect(row.pendingDays).toBe(5);
+    expect(row.postingDays).toBe(0);
+
+    await expect(posting.decidePosting({ id: p.id, approve: true, remarks: "", actor: actorOf(amit) })).rejects.toThrow(/not the approving authority/);
+    const hod = await prisma.employee.findUniqueOrThrow({ where: { id: p.approverId! } });
+    await posting.decidePosting({ id: p.id, approve: true, remarks: "", actor: actorOf(hod) });
+
+    [row] = await posting.shiftDaySummary({ from: addDays(from, 3), to: addDays(to, 10), employeeId: amit.id });
+    expect(row.regionDays.NLDC).toBe(2); // clipped to the period
+    expect(row.totalDays).toBeLessThanOrEqual(2 + row.rosteredDays);
+    expect(row.totalDays).toBeGreaterThanOrEqual(Math.max(2, row.rosteredDays));
+
+    const log = await prisma.auditLog.findMany({ where: { entity: "ShiftPosting", entityId: p.id }, orderBy: { createdAt: "asc" } });
+    expect(log.map((l) => l.action)).toEqual(["SUBMITTED", "APPROVED"]);
+  });
 });

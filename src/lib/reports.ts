@@ -1,5 +1,6 @@
 import { prisma } from "./db";
 import { getSettings } from "./settings";
+import { shiftDaySummary } from "./posting";
 import { coverage } from "./roster";
 import { addDays, dateOnly, dayRangeInterval, fmtDate, fmtDateTime, todayIST, ymd } from "./time";
 
@@ -14,6 +15,7 @@ export const REPORTS: Record<string, { label: string; description: string; run: 
   turnaround: { label: "Approval turnaround time", description: "Time taken to decide leave and replacement approvals.", run: turnaround },
   rejections: { label: "Rejection history", description: "Rejected replacement proposals with remarks.", run: rejections },
   coverage: { label: "Shift coverage statistics", description: "Required vs. rostered staff per shift per day.", run: coverageReport },
+  "shift-days": { label: "Days in shift per executive", description: "Approved region shift-duty days plus shifts rostered in this app, per executive.", run: shiftDays },
   roster: { label: "Shift roster", description: "All assignments (original and revised) in the period.", run: rosterReport },
 };
 
@@ -136,5 +138,21 @@ async function rosterReport(p: Params): Promise<Report> {
     title: "Shift roster", subtitle: sub(p),
     columns: ["Date", "Shift", "Timing", "Category", "Employee", "Code", "Department", "Status", "Note"],
     rows: rows.map((a) => [ymd(a.date), a.shiftType.name, `${a.shiftType.startTime}-${a.shiftType.endTime}`, a.category === "IN_CHARGE" ? "In-charge" : "Working", a.employee.name, a.employee.empCode, a.employee.department.code, a.status === "REPLACED" ? "Original (replaced)" : a.isReplacement ? "Revised" : "Active", a.isReplacement ? `Replacing ${a.originalEmployee?.name ?? ""}` : a.overrideReason ? `Override: ${a.overrideReason}` : ""]),
+  };
+}
+
+async function shiftDays(p: Params): Promise<Report> {
+  const [rows, types, s] = await Promise.all([
+    shiftDaySummary({ from: p.from, to: p.to, dept: p.dept }),
+    prisma.shiftType.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
+    getSettings(),
+  ]);
+  const regions = [...new Set([...s.shiftRegions, ...rows.flatMap((r) => Object.keys(r.regionDays))])];
+  const shown = rows.filter((r) => r.totalDays || r.pendingDays).sort((a, b) => b.totalDays - a.totalDays || a.name.localeCompare(b.name));
+  return {
+    title: "Days in shift per executive",
+    subtitle: `${sub(p)} · region columns = approved shift-duty days; shift codes = rostered shifts; total counts each day once`,
+    columns: ["Code", "Executive", "Designation", "Department", ...regions, ...types.map((t) => t.code), "Total days", "Pending days"],
+    rows: shown.map((r) => [r.empCode, r.name, r.designation, r.department, ...regions.map((g) => r.regionDays[g] ?? 0), ...types.map((t) => r.rostered[t.code] ?? 0), r.totalDays, r.pendingDays]),
   };
 }

@@ -100,6 +100,9 @@ model Employee {
   notifications      Notification[]
   delegationsAsDelegate HodDelegation[]
   teamMembership     ShiftTeamMember?
+  shiftPostings      ShiftPosting[]  @relation("PostingEmployee")
+  postingsDecided    ShiftPosting[]  @relation("PostingApprover")
+  postingsEntered    ShiftPosting[]  @relation("PostingCreator")
 }
 
 model HodDelegation {
@@ -287,4 +290,27 @@ model ShiftTeamMember {
   employeeId String        @unique
   employee   Employee      @relation(fields: [employeeId], references: [id])
   category   ShiftCategory
+}
+
+/// Shift duty posting of an executive at a region / control room for a period.
+/// Entered by the executive (or an HoD / shift in-charge / admin on their behalf) and approved by the HoD.
+model ShiftPosting {
+  id          String      @id @default(cuid())
+  employeeId  String
+  employee    Employee    @relation("PostingEmployee", fields: [employeeId], references: [id])
+  region      String
+  startDate   DateTime    @db.Date
+  endDate     DateTime    @db.Date
+  purpose     String?
+  status      LeaveStatus @default(PENDING)
+  approverId  String?
+  approver    Employee?   @relation("PostingApprover", fields: [approverId], references: [id])
+  remarks     String?
+  decidedAt   DateTime?
+  createdById String
+  createdBy   Employee    @relation("PostingCreator", fields: [createdById], references: [id])
+  createdAt   DateTime    @default(now())
+
+  @@index([employeeId, startDate, endDate])
+  @@index([status])
 }

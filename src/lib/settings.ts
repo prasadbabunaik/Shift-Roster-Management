@@ -23,6 +23,8 @@ export type Settings = {
   rotationPattern: string[];
   /** Day on which a team with offset 0 is at position 1 of the pattern */
   rotationAnchorDate: string;
+  /** Regions / control rooms an executive can be posted to for shift duty */
+  shiftRegions: string[];
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shiftReminderHours: 18,
   rotationPattern: ["M", "M", "E", "E", "N", "N", "OFF", "OFF"],
   rotationAnchorDate: "2026-01-05",
+  shiftRegions: ["WRLDC", "NLDC", "NRLDC", "SRLDC", "ERLDC", "NERLDC"],
 };
 
 export async function getSettings(): Promise<Settings> {

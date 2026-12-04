@@ -9,7 +9,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
-  Bell, BarChart3, CalendarDays, CalendarOff, CalendarRange, CheckCheck, ChevronFirst, Clock, ClipboardCheck,
+  Bell, BarChart3, BriefcaseBusiness, CalendarDays, CalendarOff, CalendarRange, CheckCheck, ChevronFirst, Clock, ClipboardCheck,
   Building2, Eye, FileSpreadsheet, History, Languages, LayoutDashboard, LogOut, Menu, Plane, RefreshCcw,
   Repeat, Settings, ShieldCheck, Timer, User, UserCog, Users, X, type LucideIcon,
 } from "lucide-react";
@@ -20,7 +20,7 @@ export const ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard, roster: CalendarDays, leave: Plane, availability: CalendarOff, replacements: RefreshCcw,
   approvals: ClipboardCheck, reports: FileSpreadsheet, notifications: Bell, delegation: UserCog, employees: Users,
   departments: Building2, rotation: Repeat, shifts: Timer, holidays: CalendarRange, settings: Settings, audit: History,
-  profile: User, chart: BarChart3,
+  profile: User, chart: BarChart3, posting: BriefcaseBusiness,
 };
 
 export type NavItem = { href: string; label: string; icon: string; count?: number };
